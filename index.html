@@ -188,11 +188,17 @@ nav,.bar>.search{display:none}.menu{display:grid}.mnav .search{display:flex}
 .buy{display:grid;grid-template-columns:auto 1fr;gap:12px}
 .stp{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:99px;background:var(--card)}.stp button{width:44px;height:50px;font-size:20px}.stp span{min-width:28px;text-align:center;font-weight:700}
 .buy .btn{justify-content:space-between;padding:0 22px;height:52px}
+.buy .btn span,.buy .btn b{white-space:nowrap}
+@media (max-width:520px){.buy{gap:10px}.stp button{width:36px}.stp span{min-width:24px}.buy .btn{padding:0 16px;font-size:15px;gap:6px}.buy .btn .lg{display:none}}
 .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center}.tb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tb .rx{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);z-index:2;line-height:1}
 .tb .mk,.tb em{position:absolute;left:4px;right:4px;bottom:4px;font:700 10px "DM Sans";background:rgba(0,0,0,.7);color:#fff;border-radius:99px;padding:3px;text-align:center;z-index:2;font-style:normal}
 .tb.add{border:2px dashed var(--acc);color:var(--acc);font-weight:700}
+.cb{display:grid;gap:10px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.cbh{display:flex;align-items:center;gap:10px}.cbh i{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}
+.form .cbh input{flex:1;min-width:0;padding:9px 12px}.cbh small{flex:none;color:var(--mut);font-size:12px;font-weight:700}
+.cb .th{grid-template-columns:repeat(3,1fr)}
 @media (max-width:860px){.gal{min-height:0;aspect-ratio:4/3}.gal>svg{width:40%}}
 [hidden]{display:none!important}
 .card.hid{opacity:.55}.st{color:var(--acc)}.ar .dl{grid-column:1/-1}
@@ -330,6 +336,13 @@ const I={x:ic('<path d="M6 6l12 12M18 6 6 18"/>'),back:ic('<path d="M19 12H5M11 
 const SH={top:'<path d="M30 14l-20 12 8 14 8-5v46h32V35l8 5 8-14-20-12c-2 6-8 9-12 9s-10-3-12-9z" fill="currentColor"/>',pant:'<path d="M28 8h44l6 84H55L50 40l-5 52H22z" fill="currentColor"/>',dress:'<path d="M38 8h24l2 22 18 62H18l18-62z" fill="currentColor"/>',jacket:'<path d="M32 10l-22 14 6 52 14-3v17h40V73l14 3 6-52-22-14c-3 8-10 12-18 12s-15-4-18-12z" fill="currentColor"/>'};
 const svg=(t,c)=>`<svg viewBox="0 0 100 100" style="color:${c}">${SH[t]}</svg>`;
 const bgOf=c=>`color-mix(in srgb,${c} 22%,#f4f4f1)`;
+const colorName=h=>{try{const n=parseInt(h.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,sa=d?d/(1-Math.abs(2*l-1)):0;let h2=0;if(d){h2=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h2=(h2*60+360)%360}
+ if(l<.14)return"Negro";if(l>.9&&sa<.35)return"Blanco";if(sa<.14)return l>.7?"Gris claro":"Gris";
+ if(h2<15||h2>=345)return l>.7?"Rosa":"Rojo";if(h2<40)return l<.45?"Marrón":"Naranja";if(h2<65)return l>.75?"Crema":"Amarillo";if(h2<165)return"Verde";if(h2<200)return"Turquesa";if(h2<255)return"Azul";if(h2<290)return"Violeta";return"Rosa"}catch(e){return"Color"}};
+const cName=(p,c)=>(p.cn&&p.cn[c])||colorName(c);
+const cImgs=(p,c)=>{const a=p.cimgs&&p.cimgs[c];return a&&a.length?a:p.imgs};
+const cv=p=>p.imgs[0]||(p.cimgs?p.colors.map(c=>(p.cimgs[c]||[])[0]).find(Boolean):"")||"";
+const norm=p=>{p.price=num(p.price);p.old=num(p.old)||undefined;if(!p.imgs)p.imgs=p.img?[p.img]:[];delete p.img;if(!p.cimgs||typeof p.cimgs!=="object")p.cimgs={};if(!p.cn||typeof p.cn!=="object")p.cn={};["cimgs","cn"].forEach(k=>Object.keys(p[k]).forEach(c=>{if(!p.colors.includes(c))delete p[k][c]}));return p};
 const base=[
 {id:1,name:"Remera básica algodón",cat:"hombre",type:"top",price:18900,colors:["#1f2430","#e9e9e4","#4f6f5b"],sizes:["S","M","L","XL"],tag:"Nuevo"},
 {id:2,name:"Camisa lino manga larga",cat:"hombre",type:"top",price:32500,old:39900,colors:["#c8d5c0","#f1ece0"],sizes:["M","L","XL"],tag:"-18%"},
@@ -346,7 +359,7 @@ const base=[
 const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",pass:"46785823",acc:"#4f6f5b",cA:"#d3dbd0",cB:"#34493c",t:{},img:{}};
 let cfg={...CFG0,...store.get("tr_cfg",{})};if(cfg.pass==="nvr2026")cfg.pass=CFG0.pass;let prods=store.get("tr_prod",null)||base.map(p=>({...p})),cart=store.get("tr_cart",[]),favs=store.get("tr_favs",[]);
 let F={f:"todo",q:"",type:"",sort:""},isAdmin=false,E=null,theme="light";const DEF={};
-prods.forEach(p=>{p.price=num(p.price);p.old=num(p.old)||undefined;if(!p.imgs)p.imgs=p.img?[p.img]:[];delete p.img});
+prods.forEach(norm);
 const saveCfg=()=>store.set("tr_cfg",cfg),saveProds=()=>store.set("tr_prod",prods);
 
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2400)}
@@ -358,7 +371,7 @@ addEventListener("popstate",hideAll);
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;store.set("tr_theme",t);$("#thBtn").innerHTML=t==="dark"?I.sun:I.moon}
 function pick(cb,w=900){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader;rd.onload=()=>{const im=new Image;im.onload=()=>{const s=Math.min(1,w/im.width),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};im.src=rd.result};rd.readAsDataURL(f)};i.click()}
 
-function pickMany(cb,w=800){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.onchange=()=>{Promise.all([...i.files].map(f=>new Promise(r=>{const rd=new FileReader;rd.onload=()=>{const im=new Image;im.onload=()=>{const k=Math.min(1,w/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.75))};im.onerror=()=>r(null);im.src=rd.result};rd.readAsDataURL(f)}))).then(a=>cb(a.filter(Boolean)))};i.click()}
+function pickMany(cb,w=800,ql=.75){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.onchange=()=>{Promise.all([...i.files].map(f=>new Promise(r=>{const rd=new FileReader;rd.onload=()=>{const im=new Image;im.onload=()=>{const k=Math.min(1,w/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",ql))};im.onerror=()=>r(null);im.src=rd.result};rd.readAsDataURL(f)}))).then(a=>cb(a.filter(Boolean)))};i.click()}
 function applyCfg(){
  document.documentElement.style.setProperty("--accb",cfg.acc);
  $$(".bn").forEach(e=>e.textContent=cfg.brand);$$(".bs").forEach(e=>e.textContent=cfg.sub);$("#addr").textContent=cfg.addr;$("#hrs").textContent=cfg.hours;$("#hrs").hidden=!cfg.hours;const ig=$("#ig");ig.hidden=!cfg.ig;ig.href="https://instagram.com/"+cfg.ig;ig.textContent="Instagram @"+cfg.ig;
@@ -372,7 +385,7 @@ function render(a=true){
  if(F.sort)L=[...L].sort((x,y)=>F.sort==="asc"?x.price-y.price:y.price-x.price);
  const g=$("#grid");g.className="grid"+(a?"":" na");
  g.innerHTML=(isAdmin?`<button class="card newc" id="newc">+ Agregar producto</button>`:"")+(L.length?L.map((p,i)=>`<article class="card ${p.hidden?"hid":""}" style="animation-delay:${Math.min(i,10)*40}ms">
- <div class="ph" style="background:${bgOf(p.colors[0])}" data-open="${p.id}" tabindex="0" role="button" aria-label="${isAdmin?"Editar":"Ver"} ${esc(p.name)}">${p.imgs[0]?`<img src="${p.imgs[0]}" alt="${esc(p.name)}">`:svg(p.type,p.colors[0])}${p.sold&&!isAdmin?`<span class="sold">Agotado</span>`:""}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}
+ <div class="ph" style="background:${bgOf(p.colors[0])}" data-open="${p.id}" tabindex="0" role="button" aria-label="${isAdmin?"Editar":"Ver"} ${esc(p.name)}">${cv(p)?`<img src="${cv(p)}" alt="${esc(p.name)}">`:svg(p.type,p.colors[0])}${p.sold&&!isAdmin?`<span class="sold">Agotado</span>`:""}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}
  <button class="fav ${favs.includes(p.id)?"on":""}" data-fav="${p.id}" aria-label="Guardar en favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></button></div>
  <div class="info"><span class="cat">${p.cat==="mujer"?"Mujer":"Hombre"}${p.hidden?` · <b class="st">Oculto</b>`:""}${p.sold?` · <b class="st">Agotado</b>`:""}</span><h3>${esc(p.name)}</h3>
  <div class="pr">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:""}</div><div class="sw">${p.colors.map(c=>`<i style="background:${c}"></i>`).join("")}</div>
@@ -402,8 +415,8 @@ function renderCart(){
   <div><label class="l">Aclaraciones (opcional)</label><textarea data-ck="note">${esc(CK.note)}</textarea></div></div>`;
   $("#df").innerHTML=ts+`<button class="btn full" id="buy">Enviar pedido por WhatsApp</button><p class="ship" style="margin:0;text-align:center">Te confirmamos stock, envío y pago por WhatsApp.</p>`;
   return}
- $("#db").innerHTML=items.length?items.map(x=>`<div class="row"><div class="t" style="background:${bgOf(x.color)}">${x.p.imgs[0]?`<img src="${x.p.imgs[0]}" alt="">`:svg(x.p.type,x.color)}</div>
- <div><b>${esc(x.p.name)}</b><small>Talle ${esc(x.size)}</small><br><div class="qty"><button data-q="${x.ix}" data-d="-1" aria-label="Menos">−</button><span>${x.qty}</span><button data-q="${x.ix}" data-d="1" aria-label="Más">+</button></div></div>
+ $("#db").innerHTML=items.length?items.map(x=>`<div class="row"><div class="t" style="background:${bgOf(x.color)}">${cImgs(x.p,x.color)[0]?`<img src="${cImgs(x.p,x.color)[0]}" alt="">`:svg(x.p.type,x.color)}</div>
+ <div><b>${esc(x.p.name)}</b><small>Talle ${esc(x.size)} · ${esc(cName(x.p,x.color))}</small><br><div class="qty"><button data-q="${x.ix}" data-d="-1" aria-label="Menos">−</button><span>${x.qty}</span><button data-q="${x.ix}" data-d="1" aria-label="Más">+</button></div></div>
  <div style="text-align:right"><b>${money(x.p.price*x.qty)}</b><br><button class="rm" data-rm="${x.ix}">Quitar</button></div></div>`).join(""):`<div class="empty">Tu carrito está vacío.<br>Agregá prendas desde el catálogo.</div>`;
  $("#df").innerHTML=items.length?`<div class="ship">${left?`Te faltan <b>${money(left)}</b> para el envío gratis`:`<b style="color:var(--ok)">¡Tenés envío gratis!</b>`}<div class="prog"><i style="width:${Math.min(100,tot/cfg.free*100)}%"></i></div></div>
  ${cfg.cpCode&&!coupon?`<div class="cpn"><input id="cpin" placeholder="Código de descuento" aria-label="Código de descuento"><button class="chip" data-cp>Aplicar</button></div>`:""}${coupon?`<div class="ship" style="color:var(--ok)">Cupón aplicado: ${cfg.cpPct}% de descuento</div>`:""}
@@ -412,24 +425,25 @@ function renderCart(){
 let gt=null;
 function openProduct(id){
  const p=prods.find(x=>x.id==id);if(!p)return;
- let sz=null,col=p.colors[0],q=1,gi=0,err=false;const n=p.imgs.length,pct=p.old?Math.round((1-p.price/p.old)*100):0;
+ let sz=null,col=p.colors[0],q=1,gi=0,err=false;const IM=()=>cImgs(p,col),pct=p.old?Math.round((1-p.price/p.old)*100):0;
  const R=prods.filter(r=>r.id!==p.id&&!r.hidden&&!r.sold&&r.cat===p.cat).slice(0,3);
- const rel=R.length?`<div class="blk"><div class="lh"><span>También te puede gustar</span></div><div class="rg">${R.map(r=>`<button class="rc" data-open="${r.id}"><span class="rt" style="background:${bgOf(r.colors[0])}">${r.imgs[0]?`<img src="${r.imgs[0]}" alt="">`:svg(r.type,r.colors[0])}</span><b>${esc(r.name)}</b><em>${money(r.price)}</em></button>`).join("")}</div></div>`:"";
- const slide=i=>{gi=(i+n)%n;$$(".sl,.dt").forEach(e=>e.classList.toggle("on",+e.dataset.i===gi))};
- const auto=()=>{clearInterval(gt);if(n>1)gt=setInterval(()=>slide(gi+1),4000)};
+ const rel=R.length?`<div class="blk"><div class="lh"><span>También te puede gustar</span></div><div class="rg">${R.map(r=>`<button class="rc" data-open="${r.id}"><span class="rt" style="background:${bgOf(r.colors[0])}">${cv(r)?`<img src="${cv(r)}" alt="">`:svg(r.type,r.colors[0])}</span><b>${esc(r.name)}</b><em>${money(r.price)}</em></button>`).join("")}</div></div>`:"";
+ const slide=i=>{const n=IM().length;if(!n)return;gi=(i+n)%n;$$(".sl,.dt").forEach(e=>e.classList.toggle("on",+e.dataset.i===gi))};
+ const auto=()=>{clearInterval(gt);if(IM().length>1)gt=setInterval(()=>slide(gi+1),4000)};
  const draw=()=>{
-  $("#mb").innerHTML=`<div class="gal" style="background:${bgOf(col)}">${n?p.imgs.map((u,k)=>`<img class="sl ${k===gi?"on":""}" data-i="${k}" src="${u}" alt="${esc(p.name)} (foto ${k+1})">`).join(""):svg(p.type,col)}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${n>1?`<button class="gn gp" data-g="-1" aria-label="Foto anterior">${I.back}</button><button class="gn gx" data-g="1" aria-label="Foto siguiente">${ic('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button><div class="dts">${p.imgs.map((u,k)=>`<button class="dt ${k===gi?"on":""}" data-i="${k}" data-dt="${k}" aria-label="Ver foto ${k+1}"></button>`).join("")}</div>`:""}</div>
+  const im=IM(),n=im.length;if(gi>=n)gi=0;
+  $("#mb").innerHTML=`<div class="gal" style="background:${bgOf(col)}">${n?im.map((u,k)=>`<img class="sl ${k===gi?"on":""}" data-i="${k}" src="${u}" alt="${esc(p.name)} (foto ${k+1})">`).join(""):svg(p.type,col)}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${n>1?`<button class="gn gp" data-g="-1" aria-label="Foto anterior">${I.back}</button><button class="gn gx" data-g="1" aria-label="Foto siguiente">${ic('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button><div class="dts">${im.map((u,k)=>`<button class="dt ${k===gi?"on":""}" data-i="${k}" data-dt="${k}" aria-label="Ver foto ${k+1}"></button>`).join("")}</div>`:""}</div>
   <div class="md"><button class="ib x" data-close aria-label="Cerrar">${I.x}</button>
   <span class="cat">${p.cat==="mujer"?"Mujer":"Hombre"}</span><h2>${esc(p.name)}</h2>
   <div class="pr big">${money(p.price)}${p.old?`<s>${money(p.old)}</s><span class="off">-${pct}%</span>`:""}</div>
   ${p.desc?`<p class="dsc">${esc(p.desc)}</p>`:""}
-  <div class="blk"><div class="lh"><span>Color</span></div><div class="opt">${p.colors.map(c=>`<button class="sw2" data-c="${c}" style="background:${c}" aria-pressed="${c===col}" aria-label="Color ${c}"></button>`).join("")}</div></div>
+  <div class="blk"><div class="lh"><span>Color</span><em>${esc(cName(p,col))}</em></div><div class="opt">${p.colors.map(c=>`<button class="sw2" data-c="${c}" style="background:${c}" aria-pressed="${c===col}" aria-label="Color ${esc(cName(p,c))}" title="${esc(cName(p,c))}"></button>`).join("")}</div></div>
   <div class="blk"><div class="lh"><span>Talle</span><em class="${err?"er":""}">${sz?esc(sz):"Elegí un talle"}</em></div><div class="szg ${err?"shake":""}">${p.sizes.map(s=>`<button class="sz" data-s="${esc(s)}" aria-pressed="${s===sz}">${esc(s)}</button>`).join("")}</div></div>
-  ${p.sold?`<button class="btn" disabled style="opacity:.5;cursor:not-allowed">Producto agotado</button>`:`<div class="buy"><div class="stp"><button data-m="-1" aria-label="Menos">−</button><span aria-live="polite">${q}</span><button data-m="1" aria-label="Más">+</button></div><button class="btn" id="addp"><span>Agregar al carrito</span><b>${money(p.price*q)}</b></button></div>`}
+  ${p.sold?`<button class="btn" disabled style="opacity:.5;cursor:not-allowed">Producto agotado</button>`:`<div class="buy"><div class="stp"><button data-m="-1" aria-label="Menos">−</button><span aria-live="polite">${q}</span><button data-m="1" aria-label="Más">+</button></div><button class="btn" id="addp"><span>Agregar<span class="lg"> al carrito</span></span><b>${money(p.price*q)}</b></button></div>`}
   <button class="btn ghost full" data-wa="${p.id}">Consultar por WhatsApp</button>
   ${rel}<button class="bk" data-close style="align-self:flex-start">${I.back} Volver</button></div>`;
   const m=$("#mb");
-  m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{col=b.dataset.c;draw()});
+  m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{col=b.dataset.c;gi=0;draw();auto()});
   m.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sz=b.dataset.s;err=false;draw()});
   m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{q=Math.min(99,Math.max(1,q+ +b.dataset.m));draw()});
   m.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{slide(gi+ +b.dataset.g);auto()});
@@ -441,10 +455,10 @@ function openProduct(id){
 /* ---------- editor de productos ---------- */
 function editor(id){
  const p=prods.find(x=>x.id===id);
- E=p?{...p,colors:[...p.colors],imgs:[...p.imgs],sizes:[...p.sizes]}:{id:Date.now(),name:"",desc:"",price:0,old:0,cat:"mujer",type:"top",colors:["#4f6f5b"],sizes:["S","M","L"],tag:"Nuevo",imgs:[],hidden:false,sold:false,isNew:true};
+ E=p?{...p,colors:[...p.colors],imgs:[...p.imgs],sizes:[...p.sizes],cimgs:Object.fromEntries(Object.entries(p.cimgs||{}).map(([k,v])=>[k,[...v]])),cn:{...(p.cn||{})}}:{id:Date.now(),name:"",desc:"",price:0,old:0,cat:"mujer",type:"top",colors:["#4f6f5b"],sizes:["S","M","L"],tag:"Nuevo",imgs:[],cimgs:{},cn:{},hidden:false,sold:false,isNew:true};
  drawEditor();show("#admin");$("#af").classList.add("wide");
 }
-function pvDraw(){const v=$("#pv");if(!v)return;v.style.background=bgOf(E.colors[0]);v.innerHTML=E.imgs[0]?`<img src="${E.imgs[0]}" alt="">`:svg(E.type,E.colors[0])}
+function pvDraw(){const v=$("#pv");if(!v)return;v.style.background=bgOf(E.colors[0]);v.innerHTML=cv(E)?`<img src="${cv(E)}" alt="">`:svg(E.type,E.colors[0])}
 const ALLSZ=["XS","S","M","L","XL","XXL","36","38","40","42","44","46","ÚNICO"],rk=a=>{const i=ALLSZ.indexOf(a);return i<0?99:i};
 function addSz(){const v=($("#szc").value||"").trim().toUpperCase();if(v&&!E.sizes.includes(v)){E.sizes.push(v);E.sizes.sort((a,b)=>rk(a)-rk(b))}drawEditor()}
 function drawEditor(){
@@ -463,6 +477,9 @@ function drawEditor(){
  <div><label class="l">Talles disponibles</label><div class="szc">${szs.map(z=>`<button data-sz="${esc(z)}" aria-pressed="${E.sizes.includes(z)}">${esc(z)}</button>`).join("")}</div><div class="addsz"><input id="szc" placeholder="Otro talle (ej: 48)" maxlength="8"><button class="chip" data-szadd>Agregar</button></div></div>
  <div><label class="l">Etiqueta</label><input data-k="tag" value="${esc(E.tag)}" placeholder="Nuevo, Oferta..."></div>
  <div><label class="l">Colores disponibles</label><div class="opt">${E.colors.map((c,i)=>`<span class="cp"><input type="color" value="${c}" data-ci="${i}" aria-label="Color ${i+1}">${E.colors.length>1?`<button data-cx="${i}" aria-label="Quitar color">×</button>`:""}</span>`).join("")}${E.colors.length<6?`<button class="chip" data-cadd>+ Color</button>`:""}</div></div>
+ <div><label class="l">Fotos por color</label><p class="ship" style="margin:0 0 10px">Poné el nombre de cada color y subí las fotos de la prenda en ese color. Cuando el cliente elige el color en la tienda, las fotos cambian solas. Si un color no tiene fotos, se muestran las fotos generales.</p>
+ <div style="display:grid;gap:12px">${E.colors.map((c,i)=>{const L=E.cimgs[c]||[];return `<div class="cb"><div class="cbh"><i data-sw="${i}" style="background:${c}"></i><input data-cn="${i}" value="${esc(E.cn[c]||"")}" placeholder="${esc(colorName(c))}" maxlength="24" aria-label="Nombre del color ${i+1}"><small>${L.length}/6</small></div>
+ <div class="th">${L.map((u,j)=>`<div class="tb"><img src="${u}" alt="Foto ${j+1} de ${esc(cName(E,c))}"><button class="rx" data-crm="${i}-${j}" aria-label="Quitar foto ${j+1}">×</button>${j===0?"<em>Principal</em>":`<button class="mk" data-cmain="${i}-${j}">Hacer principal</button>`}</div>`).join("")}${L.length<6?`<button class="tb add" data-cphoto="${i}">+ Fotos</button>`:""}</div></div>`}).join("")}</div></div>
  <div class="chk">${tg("hidden","Ocultar de la tienda","Los clientes no lo ven, pero no se elimina.")}${tg("sold","Marcar como agotado","Se muestra “Agotado” y no se puede comprar.")}</div>
  </div></div>
  <button class="btn full" id="psave">${E.isNew?"Publicar producto":"Guardar cambios"}</button>${E.isNew?"":`<button class="rm" data-del="${E.id}" style="justify-self:start">Eliminar producto</button>`}`;
@@ -517,8 +534,11 @@ document.addEventListener("click",e=>{
  if(d.rmimg!==undefined){E.imgs.splice(+d.rmimg,1);drawEditor()}
  if(d.main!==undefined){const x=E.imgs.splice(+d.main,1)[0];E.imgs.unshift(x);drawEditor()}
  
- if(d.cadd!==undefined){E.colors.push("#8a9a8f");drawEditor()}
- if(d.cx!==undefined){E.colors.splice(+d.cx,1);drawEditor()}
+ if(d.cadd!==undefined){const nc=["#2f5aa8","#b23a48","#e9e9e4","#1f2430","#4f6f5b","#e0b43c","#8a5a8f","#8a9a8f","#c9824a"].find(c=>!E.colors.includes(c))||"#7a7a7a";E.colors.push(nc);drawEditor()}
+ if(d.cx!==undefined){const c=E.colors[+d.cx];E.colors.splice(+d.cx,1);delete E.cimgs[c];delete E.cn[c];drawEditor()}
+ if(d.cphoto!==undefined){const c=E.colors[+d.cphoto];if(c!==undefined)pickMany(a=>{if(!E)return;E.cimgs[c]=[...(E.cimgs[c]||[]),...a].slice(0,6);drawEditor()},700,.7)}
+ if(d.crm!==undefined){const[i,j]=d.crm.split("-").map(Number),c=E.colors[i];if(c!==undefined&&E.cimgs[c]){E.cimgs[c].splice(j,1);if(!E.cimgs[c].length)delete E.cimgs[c];drawEditor()}}
+ if(d.cmain!==undefined){const[i,j]=d.cmain.split("-").map(Number),c=E.colors[i];if(c!==undefined&&E.cimgs[c]){const x=E.cimgs[c].splice(j,1)[0];E.cimgs[c].unshift(x);drawEditor()}}
  const id=t.id;
  if(id==="back"){F={f:"todo",q:"",type:"",sort:F.sort};syncIn();render();scrollTo({top:0})}
  if(id==="newc"||id==="newp")editor(null);
@@ -528,7 +548,7 @@ document.addEventListener("click",e=>{
   const sizes=[...E.sizes];
   if(!E.name.trim()||!num(E.price)){toast("Completá el nombre y el precio");return}
   if(!sizes.length){toast("Agregá al menos un talle");return}
-  const pr=num(E.price),od=num(E.old);const p={id:E.id,name:E.name.trim(),desc:E.desc.trim(),price:pr,old:od>pr?od:undefined,cat:E.cat,type:E.type,colors:E.colors,sizes,tag:E.tag.trim(),imgs:E.imgs,hidden:!!E.hidden,sold:!!E.sold};
+  const pr=num(E.price),od=num(E.old);const p={id:E.id,name:E.name.trim(),desc:(E.desc||"").trim(),price:pr,old:od>pr?od:undefined,cat:E.cat,type:E.type,colors:E.colors,sizes,tag:(E.tag||"").trim(),imgs:E.imgs,cimgs:Object.fromEntries(E.colors.filter(c=>(E.cimgs[c]||[]).length).map(c=>[c,E.cimgs[c]])),cn:Object.fromEntries(E.colors.filter(c=>(E.cn[c]||"").trim()).map(c=>[c,E.cn[c].trim()])),hidden:!!E.hidden,sold:!!E.sold};
   const ix=prods.findIndex(x=>x.id===p.id);ix>=0?prods[ix]=p:prods.unshift(p);
   if(saveProds()){render(false);renderCart();closeAll();toast(E.isNew?"Producto publicado":"Cambios guardados")}
  }
@@ -538,14 +558,14 @@ document.addEventListener("click",e=>{
   if($("#s_pass").value.trim())cfg.pass=$("#s_pass").value.trim();
   if(saveCfg()){applyCfg();renderCart();closeAll();toast("Ajustes guardados")}
  }
- if(id==="rst")sure(t,()=>{prods=base.map(p=>({...p}));cfg={...CFG0,t:{},img:{}};saveProds();saveCfg();applyCfg();render(false);closeAll();toast("Tienda restablecida")});
+ if(id==="rst")sure(t,()=>{prods=base.map(p=>norm({...p}));cfg={...CFG0,t:{},img:{}};saveProds();saveCfg();applyCfg();render(false);closeAll();toast("Tienda restablecida")});
  if(id==="clr"){cart=[];renderCart()}
  if(id==="buy"){
   const{items,disc,tot}=totals();
   if(!CK.name.trim()){toast("Ingresá tu nombre");return}
   const env=CK.ent==="Envío a domicilio";
   if(env&&!CK.addr.trim()){toast("Ingresá tu dirección y localidad");return}
-  const L=["Hola! Quiero hacer este pedido:",""].concat(items.map(x=>`• ${x.qty} x ${x.p.name} (talle ${x.size}) - ${money(x.p.price*x.qty)}`),[""]);
+  const L=["Hola! Quiero hacer este pedido:",""].concat(items.map(x=>`• ${x.qty} x ${x.p.name} (talle ${x.size}, color ${cName(x.p,x.color)}) - ${money(x.p.price*x.qty)}`),[""]);
   if(disc)L.push(`Descuento (${cfg.cpCode}): -${money(disc)}`);
   L.push(`Total: ${money(tot)}`,"",`Nombre: ${CK.name.trim()}`,`Entrega: ${CK.ent} - ${env?CK.addr.trim():cfg.addr}`,`Pago: ${CK.pay}`);
   if(CK.note.trim())L.push(`Aclaraciones: ${CK.note.trim()}`);
@@ -567,10 +587,11 @@ document.addEventListener("input",e=>{
  if(t.hasAttribute("data-money")){const n=num(t.value);t.value=n?fmt(n):""}
  if(t.dataset.k&&E){E[t.dataset.k]=t.hasAttribute("data-money")?num(t.value):t.type==="checkbox"?t.checked:t.value;pvDraw()}
  if(t.dataset.ck)CK[t.dataset.ck]=t.value;
- if(t.dataset.ci!==undefined&&E){E.colors[+t.dataset.ci]=t.value;pvDraw()}
+ if(t.dataset.ci!==undefined&&E){const i=+t.dataset.ci,o=E.colors[i],v=t.value.toLowerCase();if(v!==o){if(E.colors.some((c,k)=>k!==i&&c.toLowerCase()===v)){toast("Ese color ya está agregado");return}E.colors[i]=v;if(E.cimgs[o]){E.cimgs[v]=E.cimgs[o];delete E.cimgs[o]}if(E.cn[o]){E.cn[v]=E.cn[o];delete E.cn[o]}const sw=$(`[data-sw="${i}"]`);if(sw)sw.style.background=v;pvDraw()}}
+ if(t.dataset.cn!==undefined&&E){const c=E.colors[+t.dataset.cn];if(c!==undefined){if(t.value.trim())E.cn[c]=t.value;else delete E.cn[c]}}
  if(t.id==="q"||t.id==="q2"){F.q=t.value.toLowerCase().trim();syncIn();render(false)}
 });
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.k&&E&&!t.hasAttribute("data-money")&&t.type!=="checkbox"){E[t.dataset.k]=t.value;pvDraw()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.ci!==undefined&&E){drawEditor();return}if(t.dataset.k&&E&&!t.hasAttribute("data-money")&&t.type!=="checkbox"){E[t.dataset.k]=t.value;pvDraw()}});
 document.addEventListener("focusout",e=>{const k=e.target.dataset&&e.target.dataset.ed;if(k&&isAdmin){const v=e.target.textContent.trim();cfg.t[k]=v||DEF[k];saveCfg();applyCfg()}});
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape")closeAll();
