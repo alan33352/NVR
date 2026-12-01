@@ -41,15 +41,17 @@ a{color:inherit}nav a:hover{color:var(--link-color,var(--acc))}
 .wrap{max-width:1200px;margin:auto;padding:0 20px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--header-bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:10px;height:64px}
+/* Alinear el borde izquierdo del logo con el título "Ropa" sin mover los controles. */
+@media(min-width:561px){.bar{position:relative}.bar>.logo{position:absolute;left:calc((1200px - 1310px)/2 - 20px);top:50%;transform:translateY(-50%);z-index:1}.header-actions{margin-left:auto}}
 .header-actions{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
-.header-actions .search{flex:0 1 250px}
+.header-actions .search{flex:0 1 390px}
 .logo{font:var(--heading-weight,800) 24px var(--font-heading,Syne),sans-serif;text-decoration:none;letter-spacing:-.03em;line-height:1}
 .logo small{display:block;font:500 9px "DM Sans";letter-spacing:.3em;color:var(--mut);margin-top:3px}.brand-image{width:54px;height:auto;max-height:54px;object-fit:contain;vertical-align:middle}.logo[data-logo-mode="beside"]{display:inline-flex;align-items:center;gap:9px}.logo[data-logo-mode="replace"] .brand-words{display:none}
 nav{display:flex;gap:4px;margin-left:12px}
 nav a{padding:8px 12px;border-radius:99px;text-decoration:none;font-weight:500;transition:background .2s}
 nav a:hover{background:var(--soft)}
 .sp{flex:1}
-.search{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 14px;width:250px;max-width:100%}
+.search{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 14px;width:390px;max-width:100%}
 .search input{border:0;background:none;color:inherit;font:inherit;padding:9px 6px;width:100%;outline:0}
 .search:focus-within{border-color:var(--acc)}
 .ib{position:relative;width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;transition:background .2s,transform .15s}
