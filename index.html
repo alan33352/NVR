@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <title>NVR Urban Clothing</title>
 <script>try{var t=localStorage.getItem("tr_theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -356,11 +357,25 @@ const base=[
 {id:10,name:"Jean mom fit",cat:"mujer",type:"pant",price:43900,colors:["#6d8ab8","#1f2430"],sizes:["36","38","40","42"]},
 {id:11,name:"Buzo canguro friza",cat:"hombre",type:"jacket",price:49900,old:56900,colors:["#8b8f98","#1f2430"],sizes:["S","M","L","XL"],tag:"-12%"},
 {id:12,name:"Vestido corto estampado",cat:"mujer",type:"dress",price:36900,colors:["#e08a3c","#c2476b"],sizes:["S","M","L"]}];
-const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",pass:"46785823",acc:"#4f6f5b",cA:"#d3dbd0",cB:"#34493c",t:{},img:{}};
-let cfg={...CFG0,...store.get("tr_cfg",{})};if(cfg.pass==="nvr2026")cfg.pass=CFG0.pass;let prods=store.get("tr_prod",null)||base.map(p=>({...p})),cart=store.get("tr_cart",[]),favs=store.get("tr_favs",[]);
+const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",acc:"#4f6f5b",cA:"#d3dbd0",cB:"#34493c",t:{},img:{}};
+/* ====== SUPABASE: pegá acá los 2 datos de tu proyecto (Project Settings > API) ====== */
+const SB_URL="PEGAR_AQUI_TU_PROJECT_URL",SB_KEY="PEGAR_AQUI_TU_ANON_PUBLIC_KEY",BUCKET="store-images";
+const SB_SET=!!(SB_URL&&SB_KEY&&!/^PEGAR/.test(SB_URL)&&!/^PEGAR/.test(SB_KEY)),CLOUD=SB_SET&&!!window.supabase;
+const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
+let loading=CLOUD;
+let cfg={...CFG0,...store.get(CLOUD?"tr_cache_cfg":"tr_cfg",{})};delete cfg.pass;if(!CLOUD){const o=store.get("tr_cfg",{});cfg.pass=o.pass&&o.pass!=="nvr2026"?o.pass:"46785823"}
+let prods=CLOUD?store.get("tr_cache_prod",[]):(store.get("tr_prod",null)||base.map(p=>({...p}))),cart=store.get("tr_cart",[]),favs=store.get("tr_favs",[]);
 let F={f:"todo",q:"",type:"",sort:""},isAdmin=false,E=null,theme="light";const DEF={};
 prods.forEach(norm);
-const saveCfg=()=>store.set("tr_cfg",cfg),saveProds=()=>store.set("tr_prod",prods);
+const cfgPub=()=>{const d={...cfg};delete d.pass;return d};
+const cache=()=>{if(!CLOUD)return;try{localStorage.setItem("tr_cache_prod",JSON.stringify(prods.filter(p=>!p.hidden)));localStorage.setItem("tr_cache_cfg",JSON.stringify(cfgPub()))}catch(e){}};
+function fail(e){const m=String(e&&e.message||e||"");toast(/row-level|rls|jwt|policy|permission|not authorized|401|403/i.test(m)?"No tenés permiso: volvé a ingresar como administrador":"No se pudo guardar: "+m.slice(0,80))}
+function saveCfg(){if(!CLOUD)return store.set("tr_cfg",cfg);sb.from("store_config").upsert({id:1,data:cfgPub(),updated_at:new Date().toISOString()}).then(r=>{if(r.error)fail(r.error);else cache()},fail);return true}
+const saveProds=()=>CLOUD?true:store.set("tr_prod",prods);
+async function saveProd(p){try{const r=await sb.from("products").upsert({id:p.id,sort:p.sort||0,data:p,updated_at:new Date().toISOString()});if(r.error)throw r.error;return true}catch(e){fail(e);return false}}
+async function loadCloud(){const[c,r]=await Promise.all([sb.from("store_config").select("data").eq("id",1).maybeSingle(),sb.from("products").select("id,sort,data").order("sort",{ascending:true})]);if(c.error)throw c.error;if(r.error)throw r.error;
+ cfg={...CFG0,...((c.data&&c.data.data)||{})};delete cfg.pass;cfg.t=cfg.t||{};cfg.img=cfg.img||{};prods=(r.data||[]).map(x=>norm({...x.data,id:x.id,sort:x.sort}));cache()}
+async function upImg(blob){const path=`p/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;const r=await sb.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(r.error)throw r.error;return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
 
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2400)}
 function sure(t,fn){if(t.dataset.sure){fn();return}t.dataset.sure=1;const o=t.textContent;t.textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{delete t.dataset.sure;t.textContent=o},3000)}
@@ -369,9 +384,10 @@ function hideAll(){clearInterval(gt);$$(".show").forEach(e=>{if(e.id!=="toast")e
 function closeAll(){hideAll();try{if(location.hash==="#vista")history.back()}catch(e){}}
 addEventListener("popstate",hideAll);
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;store.set("tr_theme",t);$("#thBtn").innerHTML=t==="dark"?I.sun:I.moon}
-function pick(cb,w=900){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader;rd.onload=()=>{const im=new Image;im.onload=()=>{const s=Math.min(1,w/im.width),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};im.src=rd.result};rd.readAsDataURL(f)};i.click()}
-
-function pickMany(cb,w=800,ql=.75){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.onchange=()=>{Promise.all([...i.files].map(f=>new Promise(r=>{const rd=new FileReader;rd.onload=()=>{const im=new Image;im.onload=()=>{const k=Math.min(1,w/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",ql))};im.onerror=()=>r(null);im.src=rd.result};rd.readAsDataURL(f)}))).then(a=>cb(a.filter(Boolean)))};i.click()}
+const procFile=(f,w,ql)=>new Promise(r=>{const rd=new FileReader;rd.onerror=()=>r(null);rd.onload=()=>{const im=new Image;im.onerror=()=>r(null);im.onload=()=>{const k=Math.min(1,w/im.width),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+ if(CLOUD)c.toBlob(async b=>{if(!b){r(null);return}try{r(await upImg(b))}catch(e){fail(e);r(null)}},"image/jpeg",ql);else r(c.toDataURL("image/jpeg",ql))};im.src=rd.result};rd.readAsDataURL(f)});
+function pickMany(cb,w=800,ql=.75,multi=true){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=multi;i.onchange=()=>{const fs=[...i.files];if(!fs.length)return;if(CLOUD)toast("Subiendo fotos… un momento");Promise.all(fs.map(f=>procFile(f,w,ql))).then(a=>{a=a.filter(Boolean);if(a.length)cb(a)})};i.click()}
+function pick(cb,w=900){pickMany(a=>cb(a[0]),w,.8,false)}
 function applyCfg(){
  document.documentElement.style.setProperty("--accb",cfg.acc);
  $$(".bn").forEach(e=>e.textContent=cfg.brand);$$(".bs").forEach(e=>e.textContent=cfg.sub);$("#addr").textContent=cfg.addr;$("#hrs").textContent=cfg.hours;$("#hrs").hidden=!cfg.hours;const ig=$("#ig");ig.hidden=!cfg.ig;ig.href="https://instagram.com/"+cfg.ig;ig.textContent="Instagram @"+cfg.ig;
@@ -389,13 +405,13 @@ function render(a=true){
  <button class="fav ${favs.includes(p.id)?"on":""}" data-fav="${p.id}" aria-label="Guardar en favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></button></div>
  <div class="info"><span class="cat">${p.cat==="mujer"?"Mujer":"Hombre"}${p.hidden?` · <b class="st">Oculto</b>`:""}${p.sold?` · <b class="st">Agotado</b>`:""}</span><h3>${esc(p.name)}</h3>
  <div class="pr">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:""}</div><div class="sw">${p.colors.map(c=>`<i style="background:${c}"></i>`).join("")}</div>
- ${isAdmin?`<div class="ar"><button class="add" data-edit="${p.id}">Editar</button><button class="add" data-hide="${p.id}">${p.hidden?"Mostrar":"Ocultar"}</button><button class="add dl" data-del="${p.id}">Eliminar</button></div>`:`<button class="add" data-open="${p.id}">${p.sold?"Ver producto":"Elegir talle"}</button>`}</div></article>`).join(""):(isAdmin?"":`<div class="empty"><b>No encontramos prendas con esos filtros.</b><br>Probá con otra búsqueda o volvé a la colección completa.</div>`));
+ ${isAdmin?`<div class="ar"><button class="add" data-edit="${p.id}">Editar</button><button class="add" data-hide="${p.id}">${p.hidden?"Mostrar":"Ocultar"}</button><button class="add dl" data-del="${p.id}">Eliminar</button></div>`:`<button class="add" data-open="${p.id}">${p.sold?"Ver producto":"Elegir talle"}</button>`}</div></article>`).join(""):(isAdmin?"":loading?`<div class="empty">Cargando prendas…</div>`:`<div class="empty"><b>No encontramos prendas con esos filtros.</b><br>Probá con otra búsqueda o volvé a la colección completa.</div>`));
  const vis=prods.filter(p=>isAdmin||!p.hidden),CN={todo:vis.length,mujer:vis.filter(p=>p.cat==="mujer").length,hombre:vis.filter(p=>p.cat==="hombre").length,oferta:vis.filter(p=>p.old).length};
  $$("[data-f]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f===F.f));$$("[data-ty]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.ty===F.type));$$("[data-cnt]").forEach(c=>c.textContent=CN[c.dataset.cnt]);
  $$("[data-sort]").forEach(c=>c.setAttribute("aria-current",c.dataset.sort===F.sort));$("#sortl").textContent={"":"Destacados",asc:"Menor precio",desc:"Mayor precio"}[F.sort];$("#cnt").textContent=`${L.length} ${L.length===1?"prenda":"prendas"}`;
  $("#ttl").textContent={todo:"Todas las prendas",mujer:"Mujer",hombre:"Hombre",oferta:"Ofertas",fav:"Tus favoritos"}[F.f];
  $("#backslot").innerHTML=(F.f!=="todo"||F.q||F.type)?`<button class="chip" id="back">${I.back} Volver</button>`:"";
- $("#favN").textContent=favs.length;
+ $("#favN").textContent=favs.length;if(!loading)cache();
  $("#stats").innerHTML=isAdmin?`<span><b>${prods.length}</b>Productos</span><span><b>${prods.filter(p=>!p.hidden).length}</b>Visibles</span><span><b>${prods.filter(p=>p.hidden).length}</b>Ocultos</span><span><b>${prods.filter(p=>p.sold).length}</b>Agotados</span>`:"";
 }
 let step=0,coupon=false;const CK={name:"",ent:"Envío a domicilio",addr:"",pay:"Transferencia",note:""};
@@ -485,6 +501,19 @@ function drawEditor(){
  <button class="btn full" id="psave">${E.isNew?"Publicar producto":"Guardar cambios"}</button>${E.isNew?"":`<button class="rm" data-del="${E.id}" style="justify-self:start">Eliminar producto</button>`}`;
  pvDraw();$("#af").scrollTop=y;
 }
+function cloudBox(){const lp=store.get("tr_prod",null),lc=store.get("tr_cfg",{}),has=!store.get("tr_migrated",false)&&((lp&&lp.length)||Object.keys(lc||{}).length);
+ return `<div class="cb"><b>Conectada a Supabase</b><p class="ship" style="margin:0">Todo lo que cargues se guarda en la nube y se ve igual en la compu y en el celular.</p>${has?`<button class="chip" id="migr">Subir lo que cargué en esta computadora</button>`:""}${prods.length?"":`<button class="chip" id="samp">Cargar productos de ejemplo</button>`}</div>`}
+async function migrate(btn){const lp=store.get("tr_prod",[])||[],lc=store.get("tr_cfg",{})||{};
+ if(!lp.length&&!Object.keys(lc).length){toast("No hay datos de la tienda en este navegador");return}
+ btn.disabled=true;toast("Subiendo… no cierres la página");
+ try{const toUrl=async u=>{if(typeof u!=="string"||!u.startsWith("data:"))return u;return upImg(await(await fetch(u)).blob())};
+  const rows=[];let i=0;for(const raw of lp){const q=norm({...raw});q.imgs=await Promise.all(q.imgs.map(toUrl));for(const c of Object.keys(q.cimgs))q.cimgs[c]=await Promise.all(q.cimgs[c].map(toUrl));q.sort=i++;rows.push({id:q.id,sort:q.sort,data:q,updated_at:new Date().toISOString()})}
+  if(rows.length){const r=await sb.from("products").upsert(rows);if(r.error)throw r.error}
+  const c={...CFG0,...lc};delete c.pass;c.t=c.t||{};c.img=c.img||{};for(const k of Object.keys(c.img))c.img[k]=await toUrl(c.img[k]);
+  const r2=await sb.from("store_config").upsert({id:1,data:c,updated_at:new Date().toISOString()});if(r2.error)throw r2.error;
+  store.set("tr_migrated",true);await loadCloud();applyCfg();render(false);renderCart();settings();toast("Listo: ya está todo en Supabase")}
+ catch(e){fail(e);btn.disabled=false}}
+async function loadSamples(btn){btn.disabled=true;try{const rows=base.map((x,i)=>{const q=norm({...x});q.sort=i;return{id:q.id,sort:i,data:q,updated_at:new Date().toISOString()}});const r=await sb.from("products").upsert(rows);if(r.error)throw r.error;await loadCloud();render(false);settings();toast("Productos de ejemplo cargados")}catch(e){fail(e);btn.disabled=false}}
 function settings(){
  $("#af").classList.add("wide");
  $("#af").innerHTML=`<div class="fh"><button class="bk" data-close>${I.back} Volver</button><h2>Ajustes de la tienda</h2></div>
@@ -493,19 +522,24 @@ function settings(){
  <div class="f2"><div><label class="l">Envío gratis desde ($)</label><input id="s_free" data-money inputmode="numeric" value="${fmt(cfg.free)}"></div><div><label class="l">Código de descuento (opcional)</label><input id="s_cp" value="${esc(cfg.cpCode)}" placeholder="Ej: NVR10"></div><div><label class="l">% de descuento del código</label><input id="s_cpp" type="number" min="1" max="90" value="${cfg.cpPct}"></div><div><label class="l">Instagram (usuario, sin @)</label><input id="s_ig" value="${esc(cfg.ig)}"></div><div><label class="l">Horario de atención</label><input id="s_hrs" value="${esc(cfg.hours)}" placeholder="Lunes a sábado de 9 a 20 hs"></div></div>
  <div class="f3"><div><label class="l">Color principal</label><input type="color" id="s_acc" value="${cfg.acc}"></div><div><label class="l">Banner Mujer</label><input type="color" id="s_cA" value="${cfg.cA}"></div><div><label class="l">Banner Hombre</label><input type="color" id="s_cB" value="${cfg.cB}"></div></div>
  <p class="ship" style="margin:0">Los textos de la portada se editan tocándolos directamente en la tienda, y las fotos de los banners con el botón “Cambiar foto”.</p>
- <div><label class="l">Contraseña de administrador (vacío = no cambiarla)</label><input id="s_pass" type="password" autocomplete="new-password" placeholder="Nueva contraseña"></div>
- <button class="btn full" id="ssave">Guardar ajustes</button><button class="rm" id="rst" style="justify-self:start">Restablecer tienda de ejemplo</button>`;
+ ${CLOUD?cloudBox():`<div><label class="l">Contraseña de administrador (vacío = no cambiarla)</label><input id="s_pass" type="password" autocomplete="new-password" placeholder="Nueva contraseña"></div>`}
+ <button class="btn full" id="ssave">Guardar ajustes</button>${CLOUD?"":`<button class="rm" id="rst" style="justify-self:start">Restablecer tienda de ejemplo</button>`}`;
  show("#admin");
 }
-function login(){
+function enterAdmin(){setAdmin(true);closeAll();toast("Modo edición activado: tocá cualquier texto para cambiarlo");if(CLOUD)loadCloud().then(()=>{applyCfg();render(false);renderCart()}).catch(()=>{})}
+function login(){if(!CLOUD){loginForm();return}sb.auth.getSession().then(r=>{r.data&&r.data.session?enterAdmin():loginForm()}).catch(loginForm)}
+function loginForm(){
  $("#af").classList.remove("wide");
- $("#af").innerHTML=`<div class="fh"><button class="bk" data-close>${I.back} Volver</button><h2>Acceso administrador</h2></div><p class="cat" style="margin:0">Ingresá tu contraseña para editar la tienda.</p><input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password"><button class="btn full" id="pgo">Ingresar</button>`;
+ $("#af").innerHTML=`<div class="fh"><button class="bk" data-close>${I.back} Volver</button><h2>Acceso administrador</h2></div><p class="cat" style="margin:0">${CLOUD?"Ingresá tu email y contraseña de administrador.":"Ingresá tu contraseña para editar la tienda."}</p>${CLOUD?`<input id="em" type="email" placeholder="Email" autocomplete="username" autocapitalize="off">`:""}<input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password"><button class="btn full" id="pgo">Ingresar</button>`;
  show("#admin");
- const go=()=>{if($("#pw").value===cfg.pass){setAdmin(true);closeAll();toast("Modo edición activado: tocá cualquier texto para cambiarlo")}else{toast("Contraseña incorrecta");$("#pw").value=""}};
- $("#pgo").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()};setTimeout(()=>$("#pw").focus(),50);
+ const go=()=>{if(CLOUD){const em=$("#em").value.trim(),pw=$("#pw").value;if(!em||!pw){toast("Completá el email y la contraseña");return}const b=$("#pgo");b.disabled=true;sb.auth.signInWithPassword({email:em,password:pw}).then(r=>{b.disabled=false;if(r.error){toast("Email o contraseña incorrectos");$("#pw").value="";return}enterAdmin()}).catch(()=>{b.disabled=false;toast("No se pudo conectar. Probá de nuevo")});return}
+  if($("#pw").value===cfg.pass){enterAdmin()}else{toast("Contraseña incorrecta");$("#pw").value=""}};
+ $("#pgo").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()};setTimeout(()=>$(CLOUD?"#em":"#pw").focus(),50);
 }
 function setAdmin(on){isAdmin=on;document.body.classList.toggle("admin",on);$$("[data-ed]").forEach(e=>e.contentEditable=on?"true":"false");render(false);if(on)scrollTo({top:0})}
-function delP(id){prods=prods.filter(p=>p.id!==id);saveProds();render(false);renderCart();if($("#admin").classList.contains("show"))closeAll();toast("Producto eliminado")}
+function delP(id){const done=()=>{prods=prods.filter(p=>p.id!==id);saveProds();render(false);renderCart();if($("#admin").classList.contains("show"))closeAll();toast("Producto eliminado")};
+ if(!CLOUD){done();return}
+ sb.from("products").delete().eq("id",id).select().then(r=>{if(r.error){fail(r.error);return}if(!r.data||!r.data.length){fail("permission");return}done()},fail)}
 function syncIn(){$("#q").value=$("#q2").value=F.q}
 /* ---------- eventos ---------- */
 document.addEventListener("click",e=>{
@@ -543,21 +577,26 @@ document.addEventListener("click",e=>{
  if(id==="back"){F={f:"todo",q:"",type:"",sort:F.sort};syncIn();render();scrollTo({top:0})}
  if(id==="newc"||id==="newp")editor(null);
  if(id==="setb")settings();
- if(id==="exitb"){setAdmin(false);toast("Saliste del modo edición")}
+ if(id==="exitb"){setAdmin(false);toast("Saliste del modo edición");if(CLOUD)sb.auth.signOut().then(()=>loadCloud()).then(()=>{applyCfg();render(false);renderCart()}).catch(()=>{})}
  if(id==="psave"){
   const sizes=[...E.sizes];
   if(!E.name.trim()||!num(E.price)){toast("Completá el nombre y el precio");return}
   if(!sizes.length){toast("Agregá al menos un talle");return}
   const pr=num(E.price),od=num(E.old);const p={id:E.id,name:E.name.trim(),desc:(E.desc||"").trim(),price:pr,old:od>pr?od:undefined,cat:E.cat,type:E.type,colors:E.colors,sizes,tag:(E.tag||"").trim(),imgs:E.imgs,cimgs:Object.fromEntries(E.colors.filter(c=>(E.cimgs[c]||[]).length).map(c=>[c,E.cimgs[c]])),cn:Object.fromEntries(E.colors.filter(c=>(E.cn[c]||"").trim()).map(c=>[c,E.cn[c].trim()])),hidden:!!E.hidden,sold:!!E.sold};
-  const ix=prods.findIndex(x=>x.id===p.id);ix>=0?prods[ix]=p:prods.unshift(p);
-  if(saveProds()){render(false);renderCart();closeAll();toast(E.isNew?"Producto publicado":"Cambios guardados")}
+  const ix=prods.findIndex(x=>x.id===p.id),isN=E.isNew;
+  if(CLOUD){p.sort=ix>=0?(prods[ix].sort||0):(prods.length?Math.min(...prods.map(x=>x.sort||0))-1:0);const lb=t.textContent;t.disabled=true;t.textContent="Guardando…";
+   saveProd(p).then(ok=>{t.disabled=false;t.textContent=lb;if(!ok)return;const j=prods.findIndex(x=>x.id===p.id);j>=0?prods[j]=p:prods.unshift(p);render(false);renderCart();closeAll();toast(isN?"Producto publicado":"Cambios guardados")});return}
+  ix>=0?prods[ix]=p:prods.unshift(p);
+  if(saveProds()){render(false);renderCart();closeAll();toast(isN?"Producto publicado":"Cambios guardados")}
  }
  if(id==="ssave"){
   cfg.brand=$("#s_brand").value.trim()||CFG0.brand;cfg.sub=$("#s_sub").value.trim();cfg.wa=$("#s_wa").value.replace(/\D/g,"")||cfg.wa;cfg.addr=$("#s_addr").value.trim();
   cfg.free=num($("#s_free").value)||cfg.free;cfg.cpCode=$("#s_cp").value.trim().toUpperCase();cfg.cpPct=Math.min(90,Math.max(1,+$("#s_cpp").value||10));cfg.ig=$("#s_ig").value.trim().replace(/^@/,"");cfg.hours=$("#s_hrs").value.trim();coupon=false;cfg.acc=$("#s_acc").value;cfg.cA=$("#s_cA").value;cfg.cB=$("#s_cB").value;
-  if($("#s_pass").value.trim())cfg.pass=$("#s_pass").value.trim();
+  const sp=$("#s_pass");if(sp&&sp.value.trim())cfg.pass=sp.value.trim();
   if(saveCfg()){applyCfg();renderCart();closeAll();toast("Ajustes guardados")}
  }
+ if(id==="migr")sure(t,()=>migrate(t));
+ if(id==="samp")loadSamples(t);
  if(id==="rst")sure(t,()=>{prods=base.map(p=>norm({...p}));cfg={...CFG0,t:{},img:{}};saveProds();saveCfg();applyCfg();render(false);closeAll();toast("Tienda restablecida")});
  if(id==="clr"){cart=[];renderCart()}
  if(id==="buy"){
@@ -574,7 +613,7 @@ document.addEventListener("click",e=>{
  if(d.step!==undefined){step=+d.step;renderCart()}
  if(d.cs){CK[d.cs]=d.v;renderCart()}
  if(d.cp!==undefined){const v=($("#cpin").value||"").trim().toUpperCase();if(v&&v===String(cfg.cpCode).toUpperCase()){coupon=true;renderCart();toast("Cupón aplicado")}else toast("Código inválido")}
- if(d.hide){const p=prods.find(x=>x.id==d.hide);p.hidden=!p.hidden;saveProds();render(false);toast(p.hidden?"Producto oculto: los clientes no lo ven":"Producto visible en la tienda")}
+ if(d.hide){const p=prods.find(x=>x.id==d.hide);if(p){p.hidden=!p.hidden;const done=ok=>{if(!ok)p.hidden=!p.hidden;render(false);if(ok)toast(p.hidden?"Producto oculto: los clientes no lo ven":"Producto visible en la tienda")};CLOUD?saveProd(p).then(done):done(saveProds())}}
  if(id==="wa"||id==="wa2"){e.preventDefault();window.open(`https://wa.me/${cfg.wa}`,"_blank")}
  if(id==="adm"||id==="admBtn"){e.preventDefault();isAdmin?toast("Ya estás en modo edición"):login()}
  if(id==="thBtn")setTheme(theme==="dark"?"light":"dark");
@@ -609,6 +648,8 @@ $$("[data-img]").forEach(e=>e.insertAdjacentHTML("beforeend",`<button class="eb"
 const TY=[["","Todas",'<path d="M10 10h32v32H10zM58 10h32v32H58zM10 58h32v32H10zM58 58h32v32H58z" fill="currentColor"/>'],["top","Remeras y camisas",SH.top],["pant","Pantalones",SH.pant],["dress","Vestidos",SH.dress],["jacket","Abrigos",SH.jacket]];
 $("#types").innerHTML=TY.map(([v,t,p])=>`<button class="ty" data-ty="${v}" aria-pressed="${v===""}"><svg width="18" height="18" viewBox="0 0 100 100">${p}</svg>${t}</button>`).join("");
 setTheme(document.documentElement.dataset.theme||"light");applyCfg();render();renderCart();
+if(CLOUD)loadCloud().then(()=>{loading=false;applyCfg();render(false);renderCart()}).catch(()=>{loading=false;render(false);toast("No se pudo cargar la tienda. Revisá tu conexión.")});
+else if(SB_SET)toast("No se pudo cargar Supabase. Revisá tu conexión.");
 </script>
 </body>
 </html>
