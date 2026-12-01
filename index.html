@@ -432,7 +432,7 @@ function render(a=true){
  $("#favN").textContent=favs.length;if(!loading)cache();
  $("#stats").innerHTML=isAdmin?`<span><b>${prods.length}</b>Productos</span><span><b>${prods.filter(p=>!p.hidden).length}</b>Visibles</span><span><b>${prods.filter(p=>p.hidden).length}</b>Ocultos</span><span><b>${prods.filter(p=>p.sold).length}</b>Agotados</span><span class="cst ${cloudStatus().bad?"bad":"good"}">${cloudStatus().bad?"⚠ "+cloudStatus().t+" · los cambios no se ven en otros dispositivos":"☁ "+cloudStatus().t}</span>`:"";
 }
-let step=0,coupon=false;const CK={name:"",addr:"",pay:"Transferencia",note:""};
+let step=0,coupon=false;const CK={name:"",last:"",dni:"",phone:"+54 ",prov:"",loc:"",addr:"",pay:"Transferencia",note:""};
 function totals(){const items=cart.map((i,ix)=>({...i,p:prods.find(p=>p.id===i.id),ix})).filter(x=>x.p&&!x.p.hidden&&!x.p.sold);const sub=items.reduce((a,x)=>a+x.p.price*x.qty,0),disc=coupon&&cfg.cpCode?Math.round(sub*cfg.cpPct/100):0;return{items,sub,disc,tot:sub-disc}}
 function renderCart(){
  const{items,sub,disc,tot}=totals(),left=Math.max(0,cfg.free-tot);
@@ -442,8 +442,13 @@ function renderCart(){
  const ts=`<div class="ts"><div><span>Subtotal</span><span>${money(sub)}</span></div>${disc?`<div><span>Descuento (${esc(cfg.cpCode)})</span><span>−${money(disc)}</span></div>`:""}<div class="tot"><span>Total</span><span>${money(tot)}</span></div></div>`;
  if(step===1&&items.length){
   $("#db").innerHTML=`<div class="ck"><button class="bk" data-step="0" style="justify-self:start">${I.back} Volver al carrito</button>
-  <div><label class="l">Nombre y apellido</label><input data-ck="name" value="${esc(CK.name)}" autocomplete="name"></div>
-  <div><label class="l">Dirección y localidad</label><input data-ck="addr" value="${esc(CK.addr)}" autocomplete="street-address"></div>
+  <div><label class="l">Nombre</label><input data-ck="name" value="${esc(CK.name)}" autocomplete="given-name"></div>
+  <div><label class="l">Apellido</label><input data-ck="last" value="${esc(CK.last)}" autocomplete="family-name"></div>
+  <div><label class="l">DNI</label><input data-ck="dni" inputmode="numeric" value="${esc(CK.dni)}" placeholder="Sin puntos" autocomplete="off"></div>
+  <div><label class="l">Número de teléfono (+54)</label><input data-ck="phone" type="tel" inputmode="tel" value="${esc(CK.phone)}" placeholder="+54 9 376 000 0000" autocomplete="tel"></div>
+  <div><label class="l">Provincia</label><input data-ck="prov" value="${esc(CK.prov)}" autocomplete="address-level1"></div>
+  <div><label class="l">Localidad</label><input data-ck="loc" value="${esc(CK.loc)}" autocomplete="address-level2"></div>
+  <div><label class="l">Dirección del domicilio</label><input data-ck="addr" value="${esc(CK.addr)}" placeholder="Calle, número, piso/depto" autocomplete="street-address"></div>
   <div><label class="l">Forma de pago</label>${seg("pay",["Transferencia","Tarjeta"])}</div>
   <div><label class="l">Aclaraciones (opcional)</label><textarea data-ck="note">${esc(CK.note)}</textarea></div></div>`;
   $("#df").innerHTML=ts+`<button class="btn full" id="buy">Enviar pedido por WhatsApp</button><p class="ship" style="margin:0;text-align:center">Te confirmamos stock, envío y pago por WhatsApp.</p>`;
@@ -625,10 +630,15 @@ document.addEventListener("click",e=>{
  if(id==="buy"){
   const{items,disc,tot}=totals();
   if(!CK.name.trim()){toast("Ingresá tu nombre");return}
-  if(!CK.addr.trim()){toast("Ingresá tu dirección y localidad");return}
+  if(!CK.last.trim()){toast("Ingresá tu apellido");return}
+  if(!/^\d{7,8}$/.test(CK.dni.replace(/[\s.]/g,""))){toast("Ingresá tu DNI (7 u 8 números)");return}
+  if(!/^\+54\d{8,12}$/.test(CK.phone.replace(/[\s-]/g,""))){toast("Ingresá tu teléfono con +54");return}
+  if(!CK.prov.trim()){toast("Ingresá tu provincia");return}
+  if(!CK.loc.trim()){toast("Ingresá tu localidad");return}
+  if(!CK.addr.trim()){toast("Ingresá la dirección de tu domicilio");return}
   const L=["Hola! Quiero hacer este pedido:",""].concat(items.map(x=>`• ${x.qty} x ${x.p.name} (talle ${x.size}, color ${cName(x.p,x.color)}) - ${money(x.p.price*x.qty)}`),[""]);
   if(disc)L.push(`Descuento (${cfg.cpCode}): -${money(disc)}`);
-  L.push(`Total: ${money(tot)}`,"",`Nombre: ${CK.name.trim()}`,`Entrega a domicilio: ${CK.addr.trim()}`,`Pago: ${CK.pay}`);
+  L.push(`Total: ${money(tot)}`,"",`Nombre: ${CK.name.trim()} ${CK.last.trim()}`,`DNI: ${CK.dni.trim()}`,`Teléfono: ${CK.phone.trim()}`,`Entrega a domicilio: ${CK.addr.trim()}, ${CK.loc.trim()}, ${CK.prov.trim()}`,`Pago: ${CK.pay}`);
   if(CK.note.trim())L.push(`Aclaraciones: ${CK.note.trim()}`);
   window.open(`https://wa.me/${cfg.wa}?text=${encodeURIComponent(L.join("\n"))}`,"_blank");
  }
