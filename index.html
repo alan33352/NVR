@@ -376,7 +376,7 @@ const base=[
 {id:12,name:"Vestido corto estampado",cat:"mujer",type:"dress",price:36900,colors:["#e08a3c","#c2476b"],sizes:["S","M","L"]}];
 const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",acc:"#4f6f5b",cA:"#d3dbd0",cB:"#34493c",t:{},img:{}};
 /* ====== SUPABASE: pegá acá los 2 datos de tu proyecto (Project Settings > API) ====== */
-const SB_URL = "https://lgpoiiwtjstmvuggsnky.supabase.co";const SB_KEY = "sb_publishable_g042yHomOCoQJ2DYWdF4uw_u0pGpNby";const BUCKET = "store-images";
+const SB_URL = "https://lgpoiiwtjstmvuggsnky.supabase.co";const SB_KEY = "sb_publishable_g042yHomOCoQJ2DYWdF4uw_u0pGpNby";
 const SB_SET=!!(SB_URL&&SB_KEY&&!/^PEGAR/.test(SB_URL)&&!/^PEGAR/.test(SB_KEY)),CLOUD=SB_SET&&!!window.supabase;
 const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
 if(SB_SET){try{const l=document.createElement("link");l.rel="preconnect";l.href=new URL(SB_URL).origin;l.crossOrigin="";document.head.appendChild(l)}catch(e){}}
