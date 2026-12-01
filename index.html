@@ -42,7 +42,7 @@ a{color:inherit}nav a:hover{color:var(--link-color,var(--acc))}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--header-bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:10px;height:64px}
 /* Alinear el borde izquierdo del logo con el título "Ropa" sin mover los controles. */
-@media(min-width:561px){.bar{position:relative}.bar>.logo{position:absolute;left:calc((1200px - 1310px)/2 - 20px);top:50%;transform:translateY(-50%);z-index:1}.header-actions{margin-left:auto}}
+.header-actions{margin-left:auto}
 .header-actions{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
 .header-actions .search{flex:0 1 390px}
 .logo{font:var(--heading-weight,800) 24px var(--font-heading,Syne),sans-serif;text-decoration:none;letter-spacing:-.03em;line-height:1}
@@ -500,6 +500,37 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px
  .footer-bottom{font-size:11px;}
 }
 
+
+/* ===== Encabezado: logo alineado con "Ropa que…" y acciones pegadas a la esquina derecha ===== */
+.bar{justify-content:flex-start;gap:12px}
+.bar>.logo{position:static;transform:none;flex:0 0 auto;align-self:center}
+.header-actions{margin-left:auto;margin-right:-8px;justify-content:flex-end;gap:6px;flex:0 0 auto}
+.header-actions .search{flex:0 1 360px;width:360px}
+
+/* El bloque "Ropa que se usa" perdía el margen lateral del .wrap: se lo devolvemos para que quede alineado con el logo. */
+.wrap.hero{padding-left:20px;padding-right:20px}
+@media(max-width:860px){.wrap.hero{padding-left:16px;padding-right:16px}}
+@media(max-width:380px){.wrap.hero{padding-left:13px;padding-right:13px}}
+
+/* ===== Celular: fotos completas, grandes y limpias (escritorio no cambia) ===== */
+@media(max-width:860px){
+ .header-actions{gap:0}
+ .bar>.logo{margin-left:0}
+ /* Tarjetas del catálogo */
+ .ph{aspect-ratio:3/4;background:#fff!important}
+ .ph img{object-fit:contain!important;object-position:center!important;padding:0!important;background:#fff}
+ /* Ficha del producto: foto entera y grande */
+ #modal .gal{display:grid;width:100%;height:auto;min-height:0;max-height:78vh;max-height:78svh;aspect-ratio:3/4;background:#fff!important;overflow:hidden}
+ #modal .gal .sl{object-fit:contain!important;object-position:center!important;padding:0!important;background:#fff}
+ #modal .gal>svg{width:45%;max-height:70%}
+ #modal .dt{background:rgba(0,0,0,.28);box-shadow:none}
+ #modal .dt.on{background:var(--ink)}
+ /* Productos relacionados y carrito */
+ #modal .rc .rt{aspect-ratio:3/4;background:#fff!important}
+ .rc .rt img{object-fit:contain!important;object-position:center!important;background:#fff}
+ .cart-item-photo{background:#fff!important}
+ .cart-item-photo img{object-fit:contain!important;object-position:center!important;background:#fff}
+}
 </style>
 </head>
 <body>
