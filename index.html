@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <title>NVR Urban Clothing</title>
 <script>try{var t=localStorage.getItem("tr_theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -11,7 +14,7 @@
 :root{--accb:#4f6f5b;--bg:#f4f5f2;--card:#fff;--ink:#17201b;--mut:#66706a;--acc:var(--accb);--accink:#fff;--soft:#e1e8e2;--line:#dde1dc;--ok:#2f7a4f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121613;--card:#1a201c;--ink:#eef1ee;--mut:#9aa59d;--acc:color-mix(in srgb,var(--accb) 55%,#fff);--accink:#0f1511;--soft:#25312a;--line:#2b332e;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#121613;--card:#1a201c;--ink:#eef1ee;--mut:#9aa59d;--acc:color-mix(in srgb,var(--accb) 55%,#fff);--accink:#0f1511;--soft:#25312a;--line:#2b332e;color-scheme:dark}
-*,*::before,*::after{box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box;touch-action:manipulation}
 html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "DM Sans",system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
@@ -247,18 +250,16 @@ nav,.bar>.search{display:none}.menu{display:grid}.mnav .search{display:flex}
 @media (max-width:520px){.tsel{grid-template-columns:repeat(2,1fr)}.tab{padding:9px 13px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.hero h1 span b{transform:none}}
 
-/* ---- ficha de producto en celular: color, talle y comprar a la vista ---- */
+/* ---- ficha de producto en celular: orden prolijo (foto, nombre, precio, color, talle, descripcion, boton) ---- */
 @media (max-width:860px){
- .mb{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
  .modal{padding:12px}
- .gal{aspect-ratio:auto;width:100%;height:min(92vw,40vh);height:min(92vw,40dvh);max-height:none}
- .md{padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
+ .mb{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;align-content:start;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .gal{aspect-ratio:4/5;width:100%;height:auto;max-height:none;min-height:0}
+ .gal .sl{object-fit:contain;object-position:center}
+ .md{padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));gap:14px}
  .md h2{font-size:24px;line-height:1.15}.md .big{font-size:26px}
- .md>.dsc{order:3}.md>.rl{order:4}.md>.bk{order:5}
- .md>.buy{position:sticky;bottom:calc(-1px - env(safe-area-inset-bottom,0px));z-index:4;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));margin:0 -18px;padding-left:18px;padding-right:18px;box-shadow:0 -10px 18px -12px rgba(0,0,0,.35);border-top:1px solid var(--line)}
  .mb .x{position:fixed;top:calc(22px + env(safe-area-inset-top,0px));right:24px}
 }
-@media (max-width:860px) and (max-height:720px){.gal{height:28vh;height:28dvh}.md{gap:10px}.md h2{font-size:22px}.md .big{font-size:24px}}
 .cst{flex-basis:100%;font-weight:700;color:var(--ink)}.cst.bad{border-color:#b3372f!important;color:#b3372f!important}.cst.good{border-color:var(--ok)!important}
 .cstat{padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:13px;line-height:1.45}.cstat.bad{border-color:#b3372f;color:#b3372f}.cstat b{display:block;font-size:14px;margin-bottom:2px}
 </style>
@@ -341,6 +342,7 @@ nav,.bar>.search{display:none}.menu{display:grid}.mnav .search{display:flex}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+addEventListener("DOMContentLoaded",()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("No hay espacio para guardar. Probá con fotos más livianas.");return false}}};
 const fmt=n=>String(Math.round(typeof n==="string"?num(n):+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,".");
@@ -374,9 +376,10 @@ const base=[
 {id:12,name:"Vestido corto estampado",cat:"mujer",type:"dress",price:36900,colors:["#e08a3c","#c2476b"],sizes:["S","M","L"]}];
 const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",acc:"#4f6f5b",cA:"#d3dbd0",cB:"#34493c",t:{},img:{}};
 /* ====== SUPABASE: pegá acá los 2 datos de tu proyecto (Project Settings > API) ====== */
-const SB_URL="https://lgpoiiwtjstmvuggsnky.supabase.co",SB_KEY="sb_publishable_g042yHomOCoQJ2DYWdF4uw_u0pGpNby",BUCKET="store-images";
+const SB_URL = "https://lgpoiiwtjstmvuggsnky.supabase.co";const SB_KEY = "sb_publishable_g042yHomOCoQJ2DYWdF4uw_u0pGpNby";
 const SB_SET=!!(SB_URL&&SB_KEY&&!/^PEGAR/.test(SB_URL)&&!/^PEGAR/.test(SB_KEY)),CLOUD=SB_SET&&!!window.supabase;
 const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
+if(SB_SET){try{const l=document.createElement("link");l.rel="preconnect";l.href=new URL(SB_URL).origin;l.crossOrigin="";document.head.appendChild(l)}catch(e){}}
 let loading=CLOUD,cloudErr="";
 let cfg={...CFG0,...store.get(CLOUD?"tr_cache_cfg":"tr_cfg",{})};delete cfg.pass;if(!CLOUD){const o=store.get("tr_cfg",{});cfg.pass=o.pass&&o.pass!=="nvr2026"?o.pass:"46785823"}
 let prods=CLOUD?store.get("tr_cache_prod",[]):(store.get("tr_prod",null)||base.map(p=>({...p}))),cart=store.get("tr_cart",[]),favs=store.get("tr_favs",[]);
@@ -415,8 +418,8 @@ function render(a=true){
  if(F.q)L=L.filter(p=>(p.name+" "+p.cat).toLowerCase().includes(F.q));
  if(F.sort)L=[...L].sort((x,y)=>F.sort==="asc"?x.price-y.price:y.price-x.price);
  const g=$("#grid");g.className="grid"+(a?"":" na");
- g.innerHTML=(isAdmin?`<button class="card newc" id="newc">+ Agregar producto</button>`:"")+(L.length?L.map((p,i)=>`<article class="card ${p.hidden?"hid":""}" style="animation-delay:${Math.min(i,10)*40}ms">
- <div class="ph" style="background:${bgOf(p.colors[0])}" data-open="${p.id}" tabindex="0" role="button" aria-label="${isAdmin?"Editar":"Ver"} ${esc(p.name)}">${cv(p)?`<img src="${cv(p)}" alt="${esc(p.name)}">`:svg(p.type,p.colors[0])}${p.sold&&!isAdmin?`<span class="sold">Agotado</span>`:""}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}
+ g.innerHTML=(isAdmin?`<button class="card newc" id="newc">+ Agregar producto</button>`:"")+(L.length?L.map((p,i)=>`<article class="card ${p.hidden?"hid":""}" style="animation-delay:${Math.min(i,6)*25}ms">
+ <div class="ph" style="background:${bgOf(p.colors[0])}" data-open="${p.id}" tabindex="0" role="button" aria-label="${isAdmin?"Editar":"Ver"} ${esc(p.name)}">${cv(p)?`<img src="${cv(p)}" alt="${esc(p.name)}" decoding="async" loading="${i<4?"eager":"lazy"}">`:svg(p.type,p.colors[0])}${p.sold&&!isAdmin?`<span class="sold">Agotado</span>`:""}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}
  <button class="fav ${favs.includes(p.id)?"on":""}" data-fav="${p.id}" aria-label="Guardar en favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></button></div>
  <div class="info"><span class="cat">${p.cat==="mujer"?"Mujer":"Hombre"}${p.hidden?` · <b class="st">Oculto</b>`:""}${p.sold?` · <b class="st">Agotado</b>`:""}</span><h3>${esc(p.name)}</h3>
  <div class="pr">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:""}</div><div class="sw">${p.colors.map(c=>`<i style="background:${c}"></i>`).join("")}</div>
@@ -467,11 +470,10 @@ function openProduct(id){
   <div class="md"><button class="ib x" data-close aria-label="Cerrar">${I.x}</button>
   <span class="cat">${p.cat==="mujer"?"Mujer":"Hombre"}</span><h2>${esc(p.name)}</h2>
   <div class="pr big">${money(p.price)}${p.old?`<s>${money(p.old)}</s><span class="off">-${pct}%</span>`:""}</div>
-  ${p.desc?`<p class="dsc">${esc(p.desc)}</p>`:""}
   <div class="blk"><div class="lh"><span>Color</span><em>${esc(cName(p,col))}</em></div><div class="opt">${p.colors.map(c=>`<button class="sw2" data-c="${c}" style="background:${c}" aria-pressed="${c===col}" aria-label="Color ${esc(cName(p,c))}" title="${esc(cName(p,c))}"></button>`).join("")}</div></div>
   <div class="blk"><div class="lh"><span>Talle</span><em class="${err?"er":""}">${sz?esc(sz):"Elegí un talle"}</em></div><div class="szg ${err?"shake":""}">${p.sizes.map(s=>`<button class="sz" data-s="${esc(s)}" aria-pressed="${s===sz}">${esc(s)}</button>`).join("")}</div></div>
+  ${p.desc?`<p class="dsc">${esc(p.desc)}</p>`:""}
   ${p.sold?`<button class="btn" disabled style="opacity:.5;cursor:not-allowed">Producto agotado</button>`:`<div class="buy"><div class="stp"><button data-m="-1" aria-label="Menos">−</button><span aria-live="polite">${q}</span><button data-m="1" aria-label="Más">+</button></div><button class="btn" id="addp"><span>Agregar<span class="lg"> al carrito</span></span><b>${money(p.price*q)}</b></button></div>`}
-  <button class="btn ghost full" data-wa="${p.id}">Consultar por WhatsApp</button>
   ${rel}<button class="bk" data-close style="align-self:flex-start">${I.back} Volver</button></div>`;
   const m=$("#mb");
   m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{col=b.dataset.c;gi=0;draw();auto()});
@@ -672,6 +674,7 @@ $("#types").innerHTML=TY.map(([v,t,p])=>`<button class="ty" data-ty="${v}" aria-
 setTheme(document.documentElement.dataset.theme||"light");applyCfg();render();renderCart();
 if(CLOUD)loadCloud().then(()=>{loading=false;applyCfg();render(false);renderCart()}).catch(e=>{loading=false;cloudErr=String(e&&e.message||e||"error");render(false);toast("No se pudo cargar la tienda. Revisá tu conexión.")});
 else if(SB_SET)toast("No se pudo cargar Supabase. Revisá tu conexión.");
+});
 </script>
 </body>
 </html>
