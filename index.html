@@ -443,8 +443,8 @@ function renderCart(){
  if(step===1&&items.length){
   $("#db").innerHTML=`<div class="ck"><button class="bk" data-step="0" style="justify-self:start">${I.back} Volver al carrito</button>
   <div><label class="l">Nombre y apellido</label><input data-ck="name" value="${esc(CK.name)}" autocomplete="name"></div>
-   <div><label class="l">Dirección de entrega</label><input data-ck="addr" value="${esc(CK.addr)}" autocomplete="street-address" placeholder="Calle, número, localidad y provincia"></div>
-  <div><label class="l">Forma de pago</label>${seg("pay",["Transferencia","Efectivo","Tarjeta"])}</div>
+  <div><label class="l">Dirección y localidad</label><input data-ck="addr" value="${esc(CK.addr)}" autocomplete="street-address"></div>
+  <div><label class="l">Forma de pago</label>${seg("pay",["Transferencia","Tarjeta"])}</div>
   <div><label class="l">Aclaraciones (opcional)</label><textarea data-ck="note">${esc(CK.note)}</textarea></div></div>`;
   $("#df").innerHTML=ts+`<button class="btn full" id="buy">Enviar pedido por WhatsApp</button><p class="ship" style="margin:0;text-align:center">Te confirmamos stock, envío y pago por WhatsApp.</p>`;
   return}
@@ -452,7 +452,7 @@ function renderCart(){
  <div><b>${esc(x.p.name)}</b><small>Talle ${esc(x.size)} · ${esc(cName(x.p,x.color))}</small><br><div class="qty"><button data-q="${x.ix}" data-d="-1" aria-label="Menos">−</button><span>${x.qty}</span><button data-q="${x.ix}" data-d="1" aria-label="Más">+</button></div></div>
  <div style="text-align:right"><b>${money(x.p.price*x.qty)}</b><br><button class="rm" data-rm="${x.ix}">Quitar</button></div></div>`).join(""):`<div class="empty">Tu carrito está vacío.<br>Agregá prendas desde el catálogo.</div>`;
  $("#df").innerHTML=items.length?`<div class="ship">${left?`Te faltan <b>${money(left)}</b> para el envío gratis`:`<b style="color:var(--ok)">¡Tenés envío gratis!</b>`}<div class="prog"><i style="width:${Math.min(100,tot/cfg.free*100)}%"></i></div></div>
- ${cfg.cpCode&&!coupon?`<div><label class="l" for="cpin">¿Tenés un código promocional?</label><div class="cpn"><input id="cpin" placeholder="Ingresá tu código" aria-label="Código promocional"><button class="chip" data-cp>Aplicar</button></div></div>`:""}${coupon?`<div class="ship" style="color:var(--ok)">Código ${esc(cfg.cpCode)} aplicado: ${cfg.cpPct}% de descuento</div>`:""}
+ ${cfg.cpCode&&!coupon?`<div class="cpn"><input id="cpin" placeholder="Código de descuento" aria-label="Código de descuento"><button class="chip" data-cp>Aplicar</button></div>`:""}${coupon?`<div class="ship" style="color:var(--ok)">Cupón aplicado: ${cfg.cpPct}% de descuento</div>`:""}
  ${ts}<button class="btn full" data-step="1">Continuar con el pedido</button><button class="rm" id="clr">Vaciar carrito</button>`:"";
 }
 let gt=null;
@@ -542,7 +542,7 @@ function settings(){
  ${(()=>{const c=cloudStatus();return `<div class="cstat ${c.bad?"bad":""}"><b>${c.bad?"⚠ ":"✓ "}${c.t}</b>${c.d}</div>`})()}
  <div class="f2"><div><label class="l">Nombre de la marca</label><input id="s_brand" value="${esc(cfg.brand)}"></div><div><label class="l">Subtítulo del logo</label><input id="s_sub" value="${esc(cfg.sub)}"></div></div>
  <div class="f2"><div><label class="l">WhatsApp (código de país + número, sin + ni espacios)</label><input id="s_wa" inputmode="numeric" value="${esc(cfg.wa)}"></div><div><label class="l">Dirección o ciudad</label><input id="s_addr" value="${esc(cfg.addr)}"></div></div>
- <div class="f2"><div><label class="l">Envío gratis desde ($)</label><input id="s_free" data-money inputmode="numeric" value="${fmt(cfg.free)}"></div><div><label class="l">Código promocional</label><input id="s_cp" value="${esc(cfg.cpCode)}" placeholder="Ej: NVR10"><small class="ship">Este es el código que podrán ingresar los clientes en el carrito. Dejalo vacío para desactivarlo.</small></div><div><label class="l">Descuento del código (%)</label><input id="s_cpp" type="number" min="1" max="90" value="${cfg.cpPct}"><small class="ship">Porcentaje de descuento que se aplicará al usar el código.</small></div><div><label class="l">Instagram (usuario, sin @)</label><input id="s_ig" value="${esc(cfg.ig)}"></div><div><label class="l">Horario de atención</label><input id="s_hrs" value="${esc(cfg.hours)}" placeholder="Lunes a sábado de 9 a 20 hs"></div></div>
+ <div class="f2"><div><label class="l">Envío gratis desde ($)</label><input id="s_free" data-money inputmode="numeric" value="${fmt(cfg.free)}"></div><div><label class="l">Código de descuento (opcional)</label><input id="s_cp" value="${esc(cfg.cpCode)}" placeholder="Ej: NVR10"></div><div><label class="l">% de descuento del código</label><input id="s_cpp" type="number" min="1" max="90" value="${cfg.cpPct}"></div><div><label class="l">Instagram (usuario, sin @)</label><input id="s_ig" value="${esc(cfg.ig)}"></div><div><label class="l">Horario de atención</label><input id="s_hrs" value="${esc(cfg.hours)}" placeholder="Lunes a sábado de 9 a 20 hs"></div></div>
  <div class="f3"><div><label class="l">Color principal</label><input type="color" id="s_acc" value="${cfg.acc}"></div><div><label class="l">Banner Mujer</label><input type="color" id="s_cA" value="${cfg.cA}"></div><div><label class="l">Banner Hombre</label><input type="color" id="s_cB" value="${cfg.cB}"></div></div>
  <p class="ship" style="margin:0">Los textos de la portada se editan tocándolos directamente en la tienda, y las fotos de los banners con el botón “Cambiar foto”.</p>
  ${CLOUD?cloudBox():`<div><label class="l">Contraseña de administrador (vacío = no cambiarla)</label><input id="s_pass" type="password" autocomplete="new-password" placeholder="Nueva contraseña"></div>`}
@@ -625,7 +625,7 @@ document.addEventListener("click",e=>{
  if(id==="buy"){
   const{items,disc,tot}=totals();
   if(!CK.name.trim()){toast("Ingresá tu nombre");return}
-   if(!CK.addr.trim()){toast("Ingresá la dirección de entrega");return}
+  if(!CK.addr.trim()){toast("Ingresá tu dirección y localidad");return}
   const L=["Hola! Quiero hacer este pedido:",""].concat(items.map(x=>`• ${x.qty} x ${x.p.name} (talle ${x.size}, color ${cName(x.p,x.color)}) - ${money(x.p.price*x.qty)}`),[""]);
   if(disc)L.push(`Descuento (${cfg.cpCode}): -${money(disc)}`);
   L.push(`Total: ${money(tot)}`,"",`Nombre: ${CK.name.trim()}`,`Entrega a domicilio: ${CK.addr.trim()}`,`Pago: ${CK.pay}`);
@@ -634,7 +634,7 @@ document.addEventListener("click",e=>{
  }
  if(d.step!==undefined){step=+d.step;renderCart()}
  if(d.cs){CK[d.cs]=d.v;renderCart()}
- if(d.cp!==undefined){const v=($("#cpin")?.value||"").trim().toUpperCase(),configured=String(cfg.cpCode||"").trim().toUpperCase();if(configured&&v===configured){coupon=true;renderCart();toast("Código promocional aplicado")}else toast("Código promocional inválido")}
+ if(d.cp!==undefined){const v=($("#cpin").value||"").trim().toUpperCase();if(v&&v===String(cfg.cpCode).toUpperCase()){coupon=true;renderCart();toast("Cupón aplicado")}else toast("Código inválido")}
  if(d.hide){const p=prods.find(x=>x.id==d.hide);if(p){p.hidden=!p.hidden;const done=ok=>{if(!ok)p.hidden=!p.hidden;render(false);if(ok)toast(p.hidden?"Producto oculto: los clientes no lo ven":"Producto visible en la tienda")};CLOUD?saveProd(p).then(done):done(saveProds())}}
  if(id==="wa"||id==="wa2"){e.preventDefault();window.open(`https://wa.me/${cfg.wa}`,"_blank")}
  if(id==="adm"||id==="admBtn"){e.preventDefault();isAdmin?toast("Ya estás en modo edición"):login()}
