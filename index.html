@@ -515,7 +515,8 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px
 /* ===== Celular: fotos completas, grandes y limpias (escritorio no cambia) ===== */
 @media(max-width:860px){
  .header-actions{gap:0}
- .bar>.logo{margin-left:0}
+ /* En celular el logo siempre va pegado a la izquierda, alineado con "Ropa que", sin importar la posición elegida en Ajustes. */
+ .bar>.logo{margin-left:0!important;margin-right:auto!important}
  /* Tarjetas del catálogo */
  .ph{aspect-ratio:3/4;background:#fff!important}
  .ph img{object-fit:contain!important;object-position:center!important;padding:0!important;background:#fff}
