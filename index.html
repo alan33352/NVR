@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--base-size)/1.
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
 h1,h2,h3{font-family:var(--font-heading);font-weight:var(--heading-weight);line-height:1.05;margin:0;letter-spacing:-.02em}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-a{color:inherit}
+a{color:inherit}nav a:hover{color:var(--link-color,var(--acc))}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1200px;margin:auto;padding:0 20px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--header-bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -71,7 +71,7 @@ nav a:hover{background:var(--soft)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:500;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
 .chip:hover{border-color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--selected-color,var(--acc));color:var(--accink);border-color:var(--selected-color,var(--acc))}
 select{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--card-radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s;animation:pop .45s both}
@@ -81,7 +81,7 @@ select{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(
 .ph{position:relative;aspect-ratio:4/5;display:grid;place-items:center;cursor:pointer;overflow:hidden}
 .ph svg{width:58%;transition:transform .4s}.card:hover .ph svg{transform:scale(1.08)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tag{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--bg);font:700 12px "DM Sans";padding:4px 10px;border-radius:99px;z-index:1}
+.tag{position:absolute;top:12px;left:12px;background:var(--sale-color,var(--acc));color:var(--accink);font:700 12px "DM Sans";padding:4px 10px;border-radius:99px;z-index:1}
 .fav{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center;transition:transform .15s;z-index:1}
 .fav:active{transform:scale(.85)}.fav.on svg{fill:#c0394f;stroke:#c0394f}.fav svg{width:18px!important}
 .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -104,9 +104,9 @@ select{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(
 .news h2{font-size:clamp(26px,4vw,40px);max-width:16ch}
 .news form{display:flex;gap:8px;flex-wrap:wrap}
 .news input{padding:14px 18px;border-radius:99px;border:0;font:inherit;min-width:240px;background:var(--bg);color:var(--ink)}
-footer{margin-top:56px;border-top:1px solid var(--line);padding:36px 0 110px;color:var(--mut);font-size:14px;background:var(--footer-bg)}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:36px 0 110px;color:var(--footer-text,var(--mut));font-size:14px;background:var(--footer-bg)}
 footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
-footer a{display:block;text-decoration:none;padding:2px 0}footer a:hover{color:var(--ink)}
+footer a{display:block;text-decoration:none;padding:2px 0}footer a:hover{color:var(--link-color,var(--acc))}
 .ov{position:fixed;inset:0;background:rgba(10,12,18,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
 .ov.show{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--cart-bg);z-index:50;transform:translateX(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -225,7 +225,7 @@ nav,.bar>.search{display:none}.menu{display:grid}.mnav .search{display:flex}
 .tabs{display:inline-flex;gap:4px;padding:4px;background:var(--soft);border-radius:99px;max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar,.types::-webkit-scrollbar{display:none}
 .tab{padding:9px 16px;border-radius:99px;font-weight:600;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;color:var(--mut);transition:all .2s}
 .tab i{font-style:normal;font-size:11px;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
-.tab:hover{color:var(--ink)}.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:0 6px 14px -8px #000}.tab[aria-pressed=true] i{background:color-mix(in srgb,var(--bg) 22%,transparent)}
+.tab:hover{color:var(--acc)}.tab[aria-pressed=true]{background:var(--selected-color,var(--acc));color:var(--accink);box-shadow:0 6px 14px -8px rgba(23,32,27,.25)}.tab[aria-pressed=true] i{background:color-mix(in srgb,var(--accink) 22%,transparent)}
 .types{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .ty{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap;transition:all .2s}
 .ty svg{color:var(--mut);transition:color .2s}.ty:hover{border-color:var(--acc)}
@@ -262,6 +262,9 @@ nav,.bar>.search{display:none}.menu{display:grid}.mnav .search{display:flex}
 }
 .cst{flex-basis:100%;font-weight:700;color:var(--ink)}.cst.bad{border-color:#b3372f!important;color:#b3372f!important}.cst.good{border-color:var(--ok)!important}
 .cstat{padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:13px;line-height:1.45}.cstat.bad{border-color:#b3372f;color:#b3372f}.cstat b{display:block;font-size:14px;margin-bottom:2px}.admin-group{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.admin-group h3{font-size:18px}.admin-help{font-size:13px;color:var(--mut);margin:0}.admin-preview{padding:14px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:8px}.admin-preview .sample{padding:14px;border-radius:var(--card-radius);background:var(--card);color:var(--ink);border:1px solid var(--line)}.asset-preview{width:100%;max-width:220px;aspect-ratio:16/9;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:var(--soft);color:var(--mut);font-size:13px}.asset-preview img{width:100%;height:100%;object-fit:contain}.asset-actions{display:flex;gap:8px;flex-wrap:wrap}.hex-field{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}.hex-field input[type=color]{width:48px;height:42px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+/* Personalización visual NVR Urban */
+.palette-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.palette-badges{display:flex;gap:8px;flex-wrap:wrap}.palette-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:12px;font-weight:700}.palette-badge i{width:17px;height:17px;border-radius:50%;border:1px solid rgba(23,32,27,.16);display:inline-block}.color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.color-control{min-width:0;padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.color-control .l{margin-bottom:7px}.color-control .hex-field{grid-template-columns:46px minmax(0,1fr)}.color-control input[type=text]{min-width:0;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:600 13px ui-monospace,monospace}.color-control input.hex-invalid{border-color:#b3372f;background:#fff5f4}.palette-card{padding:15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--card),var(--bg));display:grid;gap:12px}.palette-card h4{font:700 15px var(--font-heading);margin:0}.palette-actions{display:flex;gap:8px;flex-wrap:wrap}.palette-status{font-size:12px;color:var(--mut);font-weight:700}.palette-status.pending{color:var(--sale-color);}.style-preview{--pv-bg:#F4F5F2;--pv-card:#F4F5F2;--pv-ink:#17201B;--pv-muted:#66706a;--pv-border:#DDE1DC;--pv-primary:#6311B6;--pv-light:#F4F5F2;--pv-dark:#17201B;--pv-secondary:#DDE1DC;--pv-button-text:#F4F5F2;--pv-promo:#17201B;--pv-promo-text:#F4F5F2;--pv-footer:#17201B;--pv-footer-text:#F4F5F2;--pv-hover:#17201B;--pv-price:#17201B;--pv-sale:#6311B6;--pv-radius:18px;overflow:hidden;border:1px solid var(--pv-border);border-radius:18px;background:var(--pv-bg);color:var(--pv-ink);font-family:var(--font-main);box-shadow:0 12px 28px -22px rgba(23,32,27,.5)}.pv-promo{padding:8px 12px;text-align:center;background:var(--pv-promo);color:var(--pv-promo-text);font-size:11px;font-weight:700;letter-spacing:.04em}.pv-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--pv-border);background:var(--pv-card)}.pv-brand{font:800 17px var(--font-heading);letter-spacing:-.04em}.pv-brand small{display:block;font:700 8px var(--font-main);letter-spacing:.18em}.pv-nav{font-size:10px;color:var(--pv-ink);word-spacing:8px}.pv-content{padding:17px;display:grid;gap:14px}.pv-heading{display:grid;gap:5px}.pv-heading b{font:800 clamp(21px,4vw,30px)/1 var(--font-heading);letter-spacing:-.04em}.pv-heading b em{font-style:normal;color:var(--pv-primary)}.pv-heading p{margin:0;color:var(--pv-muted);font-size:11px}.pv-actions{display:flex;gap:8px;flex-wrap:wrap}.pv-button{border:0;border-radius:var(--pv-button-radius,99px);padding:9px 14px;background:var(--pv-primary);color:var(--pv-button-text);font:700 11px var(--font-main)}.pv-button.alt{background:transparent;color:var(--pv-ink);border:1px solid var(--pv-border)}.pv-button.hover-demo{background:var(--pv-hover)}.pv-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pv-product{min-width:0;border:1px solid var(--pv-border);border-radius:var(--pv-radius);overflow:hidden;background:var(--pv-card)}.pv-product-art{height:62px;background:var(--pv-secondary);display:grid;place-items:center;color:var(--pv-dark);font-size:23px}.pv-product-info{padding:8px;display:grid;gap:4px}.pv-product-info b{font-size:10px}.pv-product-info small{font-size:9px;color:var(--pv-muted)}.pv-product-info strong{font-size:11px;color:var(--pv-price)}.pv-sale{display:inline-flex;width:max-content;border-radius:99px;background:var(--pv-sale);color:var(--pv-button-text);font-size:8px;font-weight:800;padding:3px 6px}.pv-sections{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pv-section{padding:12px;border-radius:12px;background:var(--pv-secondary);font:800 14px var(--font-heading)}.pv-cart{padding:10px 12px;border:1px solid var(--pv-border);border-radius:12px;background:var(--pv-card);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px}.pv-footer{padding:13px 16px;background:var(--pv-footer);color:var(--pv-footer-text);font-size:9px;display:flex;justify-content:space-between;gap:10px}.preview-note{margin:0;color:var(--mut);font-size:12px}.style-preview button{cursor:default}@media(max-width:560px){.color-grid{grid-template-columns:1fr}.pv-nav{display:none}.pv-content{padding:12px}.pv-product-art{height:48px}}
+
 </style>
 </head>
 <body>
@@ -374,14 +377,17 @@ const base=[
 {id:10,name:"Jean mom fit",cat:"mujer",type:"pant",price:43900,colors:["#6d8ab8","#1f2430"],sizes:["36","38","40","42"]},
 {id:11,name:"Buzo canguro friza",cat:"hombre",type:"jacket",price:49900,old:56900,colors:["#8b8f98","#1f2430"],sizes:["S","M","L","XL"],tag:"-12%"},
 {id:12,name:"Vestido corto estampado",cat:"mujer",type:"dress",price:36900,colors:["#e08a3c","#c2476b"],sizes:["S","M","L"]}];
-const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",acc:"#4f6f5b",cA:"#d3dbd0",cB:"#34493c",t:{},img:{},style:{},sectionMujer:"",sectionHombre:"",logo:"",logoMode:"beside",logoWidth:54,logoPosition:"left",favicon:""};
+const BRAND_PALETTE={primary:"#6311B6",light:"#F4F5F2",secondary:"#DDE1DC",dark:"#17201B"};
+const STYLE_DEFAULTS={brandPrimary:BRAND_PALETTE.primary,brandLight:BRAND_PALETTE.light,brandSecondary:BRAND_PALETTE.secondary,brandDark:BRAND_PALETTE.dark,bg:BRAND_PALETTE.light,card:BRAND_PALETTE.light,windowBg:BRAND_PALETTE.light,text:BRAND_PALETTE.dark,muted:BRAND_PALETTE.dark,border:BRAND_PALETTE.secondary,buttonBg:BRAND_PALETTE.primary,buttonText:BRAND_PALETTE.light,buttonHover:BRAND_PALETTE.dark,headerBg:BRAND_PALETTE.light,promoBg:BRAND_PALETTE.dark,promoText:BRAND_PALETTE.light,footerBg:BRAND_PALETTE.dark,footerText:BRAND_PALETTE.light,cartBg:BRAND_PALETTE.light,heroBg:BRAND_PALETTE.light,catalogBg:BRAND_PALETTE.light,categoriesBg:BRAND_PALETTE.secondary,newsBg:BRAND_PALETTE.dark,priceColor:BRAND_PALETTE.dark,saleColor:BRAND_PALETTE.primary,linkColor:BRAND_PALETTE.primary,selectedColor:BRAND_PALETTE.primary,fontMain:'"DM Sans",system-ui,sans-serif',fontHeading:'"Syne","DM Sans",sans-serif',baseSize:16,headingWeight:800,cardRadius:20,buttonRadius:99,spacing:"normal",shadowPreset:"soft",cardShadow:"0 10px 24px -18px rgba(23,32,27,.28)",visualPaletteVersion:2};
+const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",acc:BRAND_PALETTE.primary,cA:BRAND_PALETTE.secondary,cB:BRAND_PALETTE.secondary,t:{},img:{},style:STYLE_DEFAULTS,sectionMujer:"",sectionHombre:"",logo:"",logoMode:"beside",logoWidth:54,logoPosition:"left",favicon:""};
+function normalizeVisualStyle(saved){const next={...STYLE_DEFAULTS,...(saved||{})};if(!saved||saved.visualPaletteVersion!==2){["brandPrimary","brandLight","brandSecondary","brandDark","bg","card","windowBg","text","muted","border","buttonBg","buttonText","buttonHover","headerBg","promoBg","promoText","footerBg","footerText","cartBg","heroBg","catalogBg","categoriesBg","newsBg","priceColor","saleColor","linkColor","selectedColor"].forEach(k=>next[k]=STYLE_DEFAULTS[k]);next.visualPaletteVersion=2}return next;}
 /* ====== SUPABASE: pegá acá los 2 datos de tu proyecto (Project Settings > API) ====== */
 const SB_URL = "https://lgpoiiwtjstmvuggsnky.supabase.co";const SB_KEY = "sb_publishable_g042yHomOCoQJ2DYWdF4uw_u0pGpNby";const BUCKET = "store-images";
 const SB_SET=!!(SB_URL&&SB_KEY&&!/^PEGAR/.test(SB_URL)&&!/^PEGAR/.test(SB_KEY)),CLOUD=SB_SET&&!!window.supabase;
 const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
 if(SB_SET){try{const l=document.createElement("link");l.rel="preconnect";l.href=new URL(SB_URL).origin;l.crossOrigin="";document.head.appendChild(l)}catch(e){}}
 let loading=CLOUD,cloudErr="";
-let cfg={...CFG0,...store.get(CLOUD?"tr_cache_cfg":"tr_cfg",{})};cfg.style=cfg.style||{};cfg.img=cfg.img||{};delete cfg.pass;if(!CLOUD){const o=store.get("tr_cfg",{});cfg.pass=o.pass&&o.pass!=="nvr2026"?o.pass:"46785823"}
+let cfg={...CFG0,...store.get(CLOUD?"tr_cache_cfg":"tr_cfg",{})};cfg.style=normalizeVisualStyle(cfg.style);cfg.img=cfg.img||{};if(cfg.acc==="#4f6f5b")cfg.acc=BRAND_PALETTE.primary;if(cfg.cA==="#d3dbd0"||!cfg.cA)cfg.cA=BRAND_PALETTE.secondary;if(cfg.cB==="#34493c"||!cfg.cB)cfg.cB=BRAND_PALETTE.secondary;delete cfg.pass;if(!CLOUD){const o=store.get("tr_cfg",{});cfg.pass=o.pass&&o.pass!=="nvr2026"?o.pass:"46785823"}
 let prods=CLOUD?store.get("tr_cache_prod",[]):(store.get("tr_prod",null)||base.map(p=>({...p}))),cart=store.get("tr_cart",[]),favs=store.get("tr_favs",[]);
 let F={f:"todo",q:"",type:"",sort:""},isAdmin=false,E=null,theme="light";const DEF={};
 prods.forEach(norm);
@@ -392,7 +398,7 @@ function saveCfg(){if(!CLOUD)return store.set("tr_cfg",cfg);sb.from("store_confi
 const saveProds=()=>CLOUD?true:store.set("tr_prod",prods);
 async function saveProd(p){try{const r=await sb.from("products").upsert({id:p.id,sort:p.sort||0,data:p,updated_at:new Date().toISOString()});if(r.error)throw r.error;return true}catch(e){fail(e);return false}}
 async function loadCloud(){try{const[c,r]=await Promise.all([sb.from("store_config").select("data").eq("id",1).maybeSingle(),sb.from("products").select("id,sort,data").order("sort",{ascending:true})]);if(c.error)throw c.error;if(r.error)throw r.error;
- cfg={...CFG0,...((c.data&&c.data.data)||{})};delete cfg.pass;cfg.t=cfg.t||{};cfg.img=cfg.img||{};cfg.style=cfg.style||{};prods=(r.data||[]).map(x=>norm({...x.data,id:x.id,sort:x.sort}));cloudErr="";cache()}catch(e){cloudErr=String(e&&e.message||e||"error");throw e}}
+ cfg={...CFG0,...((c.data&&c.data.data)||{})};delete cfg.pass;cfg.t=cfg.t||{};cfg.img=cfg.img||{};cfg.style=normalizeVisualStyle(cfg.style);if(cfg.acc==="#4f6f5b")cfg.acc=BRAND_PALETTE.primary;if(cfg.cA==="#d3dbd0"||!cfg.cA)cfg.cA=BRAND_PALETTE.secondary;if(cfg.cB==="#34493c"||!cfg.cB)cfg.cB=BRAND_PALETTE.secondary;prods=(r.data||[]).map(x=>norm({...x.data,id:x.id,sort:x.sort}));cloudErr="";cache()}catch(e){cloudErr=String(e&&e.message||e||"error");throw e}}
 async function upImg(blob){const path=`p/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;const r=await sb.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(r.error)throw r.error;return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
 
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2400)}
@@ -407,11 +413,11 @@ const procFile=(f,w,ql)=>new Promise(r=>{const rd=new FileReader;rd.onerror=()=>
 function pickMany(cb,w=800,ql=.75,multi=true){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=multi;i.onchange=()=>{const fs=[...i.files];if(!fs.length)return;if(CLOUD)toast("Subiendo fotos… un momento");Promise.all(fs.map(f=>procFile(f,w,ql))).then(a=>{a=a.filter(Boolean);if(a.length)cb(a)})};i.click()}
 function pick(cb,w=900){pickMany(a=>cb(a[0]),w,.8,false)}
 function applyCfg(){
- const st=cfg.style||{},root=document.documentElement;
- const vars={"--bg":st.bg,"--card":st.card,"--window-bg":st.windowBg,"--ink":st.text,"--mut":st.muted,"--line":st.border,"--button-bg":st.buttonBg||cfg.acc,"--button-hover":st.buttonHover||cfg.acc,"--header-bg":st.headerBg,"--promo-bg":st.promoBg,"--promo-text":st.promoText,"--footer-bg":st.footerBg,"--cart-bg":st.cartBg,"--hero-bg":st.heroBg,"--catalog-bg":st.catalogBg,"--categories-bg":st.categoriesBg,"--news-bg":st.newsBg,"--price-color":st.priceColor,"--sale-color":st.saleColor};
+ const st={...STYLE_DEFAULTS,...(cfg.style||{})},root=document.documentElement;
+ const vars={"--bg":st.bg,"--card":st.card,"--window-bg":st.windowBg,"--ink":st.text,"--mut":`color-mix(in srgb, ${st.muted} 64%, ${st.bg})`,"--line":st.border,"--soft":st.brandSecondary,"--accb":st.brandPrimary||cfg.acc,"--accink":st.buttonText,"--button-bg":st.buttonBg,"--button-hover":st.buttonHover,"--header-bg":st.headerBg,"--promo-bg":st.promoBg,"--promo-text":st.promoText,"--footer-bg":st.footerBg,"--footer-text":st.footerText,"--cart-bg":st.cartBg,"--hero-bg":st.heroBg,"--catalog-bg":st.catalogBg,"--categories-bg":st.categoriesBg,"--news-bg":st.newsBg,"--price-color":st.priceColor,"--sale-color":st.saleColor,"--link-color":st.linkColor,"--selected-color":st.selectedColor};
  Object.entries(vars).forEach(([k,v])=>{if(v)root.style.setProperty(k,v)});
  if(st.fontMain)root.style.setProperty("--font-main",st.fontMain);if(st.fontHeading)root.style.setProperty("--font-heading",st.fontHeading);if(st.baseSize)root.style.setProperty("--base-size",st.baseSize+"px");if(st.headingWeight)root.style.setProperty("--heading-weight",st.headingWeight);if(st.cardRadius!==undefined)root.style.setProperty("--card-radius",st.cardRadius+"px");if(st.buttonRadius!==undefined)root.style.setProperty("--button-radius",st.buttonRadius+"px");if(st.cardShadow)root.style.setProperty("--card-shadow",st.cardShadow);if(st.spacing==="compact")root.style.setProperty("--section-space","20px");else if(st.spacing==="relaxed")root.style.setProperty("--section-space","52px");else root.style.setProperty("--section-space","36px");
- document.documentElement.style.setProperty("--accb",cfg.acc);
+ cfg.acc=st.brandPrimary||cfg.acc;cfg.cA=cfg.cA||st.brandSecondary;cfg.cB=cfg.cB||st.brandSecondary;
  document.title=cfg.t.pageTitle||"NVR Urban Clothing";$$(".bn").forEach(e=>e.textContent=cfg.brand);$$(".bs").forEach(e=>e.textContent=cfg.sub);$("#addr").textContent=cfg.addr;$("#hrs").textContent=cfg.hours;$("#hrs").hidden=!cfg.hours;const ig=$("#ig");ig.hidden=!cfg.ig;ig.href="https://instagram.com/"+cfg.ig;ig.textContent="Instagram @"+cfg.ig;
  $$("[data-ed]").forEach(e=>{const k=e.dataset.ed;if(!(k in DEF))DEF[k]=e.textContent;e.textContent=cfg.t[k]||DEF[k]});
  $$("[data-img]").forEach(e=>{let im=cfg.img[e.dataset.img],c=cfg[e.dataset.c];if(cfg.sectionMujer&&(e.dataset.go==="mujer"||e.dataset.img==="cA2"))im=cfg.sectionMujer;if(cfg.sectionHombre&&(e.dataset.go==="hombre"||e.dataset.img==="cB2"))im=cfg.sectionHombre;e.classList.toggle("has",!!im);e.style.backgroundImage=im?`url(${im})`:"none";e.style.backgroundColor=c;e.style.color=im||lum(c)<.5?"#f4f7f4":"#1c2e23"});
@@ -555,49 +561,109 @@ async function migrate(btn){const lp=store.get("tr_prod",[])||[],lc=store.get("t
   store.set("tr_migrated",true);await loadCloud();applyCfg();render(false);renderCart();settings();toast("Listo: ya está todo en Supabase")}
  catch(e){fail(e);btn.disabled=false}}
 async function loadSamples(btn){btn.disabled=true;try{const rows=base.map((x,i)=>{const q=norm({...x});q.sort=i;return{id:q.id,sort:i,data:q,updated_at:new Date().toISOString()}});const r=await sb.from("products").upsert(rows);if(r.error)throw r.error;await loadCloud();render(false);settings();toast("Productos de ejemplo cargados")}catch(e){fail(e);btn.disabled=false}}
+const PALETTE_ROLE_TARGETS={primary:["button","sale","link","selected"],light:["bg","card","window","header","promo_text","button_text","footer_text","cart","hero","catalog"],secondary:["border","categories"],dark:["text","muted","hover","promo","footer","price","news"]};
+const COLOR_CONTROL_KEYS=["palette_primary","palette_light","palette_secondary","palette_dark","bg","card","window","text","muted","border","button","button_text","hover","header","promo","promo_text","footer","footer_text","cart","hero","catalog","categories","news","price","sale","link","selected"];
+function setColorControl(key,value){const c=$("#st_"+key),h=$("#st_"+key+"_hex");if(c)c.value=value;if(h){h.value=value;h.classList.remove("hex-invalid")}}
+function syncPaletteRole(role,value){const targets=PALETTE_ROLE_TARGETS[role]||[];targets.forEach(key=>setColorControl(key,value));updatePaletteBadges();}
+function updatePaletteBadges(){const vals={primary:$("#st_palette_primary_hex")?.value||BRAND_PALETTE.primary,light:$("#st_palette_light_hex")?.value||BRAND_PALETTE.light,secondary:$("#st_palette_secondary_hex")?.value||BRAND_PALETTE.secondary,dark:$("#st_palette_dark_hex")?.value||BRAND_PALETTE.dark};const box=$("#paletteSwatches");if(box)box.innerHTML=`<span class="palette-badge"><i style="background:${vals.primary}"></i>Violeta principal</span><span class="palette-badge"><i style="background:${vals.light}"></i>Fondo claro</span><span class="palette-badge"><i style="background:${vals.secondary}"></i>Gris secundario</span><span class="palette-badge"><i style="background:${vals.dark}"></i>Oscuro</span>`}
+function updateStylePreview(){const p=$("#stylePreview");if(!p)return;const val=(id,fb)=>{const x=$("#st_"+id+"_hex");return x&&/^#[0-9a-fA-F]{6}$/.test(x.value)?x.value:fb};const set=(k,v)=>p.style.setProperty(k,v);set("--pv-bg",val("bg",BRAND_PALETTE.light));set("--pv-card",val("card",BRAND_PALETTE.light));set("--pv-ink",val("text",BRAND_PALETTE.dark));set("--pv-muted",`color-mix(in srgb, ${val("muted",BRAND_PALETTE.dark)} 64%, ${val("bg",BRAND_PALETTE.light)})`);set("--pv-border",val("border",BRAND_PALETTE.secondary));set("--pv-primary",val("button",BRAND_PALETTE.primary));set("--pv-light",val("button_text",BRAND_PALETTE.light));set("--pv-dark",val("text",BRAND_PALETTE.dark));set("--pv-secondary",val("categories",BRAND_PALETTE.secondary));set("--pv-button-text",val("button_text",BRAND_PALETTE.light));set("--pv-promo",val("promo",BRAND_PALETTE.dark));set("--pv-promo-text",val("promo_text",BRAND_PALETTE.light));set("--pv-footer",val("footer",BRAND_PALETTE.dark));set("--pv-footer-text",val("footer_text",BRAND_PALETTE.light));set("--pv-hover",val("hover",BRAND_PALETTE.dark));set("--pv-price",val("price",BRAND_PALETTE.dark));set("--pv-sale",val("sale",BRAND_PALETTE.primary));set("--pv-radius",($("#st_card_radius")?.value||20)+"px");set("--pv-button-radius",($("#st_button_radius")?.value||99)+"px");p.style.fontFamily=$("#st_font")?.value||'"DM Sans",system-ui,sans-serif';p.querySelectorAll(".pv-brand,.pv-heading b,.pv-section").forEach(el=>el.style.fontFamily=$("#st_heading")?.value||'"Syne","DM Sans",sans-serif');p.style.setProperty("--pv-radius",($("#st_card_radius")?.value||20)+"px");const status=$("#paletteStatus");if(status){const snap=window.__nvrOriginalStyle||STYLE_DEFAULTS,map={brandPrimary:"palette_primary",brandLight:"palette_light",brandSecondary:"palette_secondary",brandDark:"palette_dark",bg:"bg",card:"card",windowBg:"window",text:"text",muted:"muted",border:"border",buttonBg:"button",buttonText:"button_text",buttonHover:"hover",headerBg:"header",promoBg:"promo",promoText:"promo_text",footerBg:"footer",footerText:"footer_text",cartBg:"cart",heroBg:"hero",catalogBg:"catalog",categoriesBg:"categories",newsBg:"news",priceColor:"price",saleColor:"sale",linkColor:"link",selectedColor:"selected"};let changed=Object.entries(map).some(([key,id])=>{const x=$("#st_"+id+"_hex");return x&&x.value.toUpperCase()!==(snap[key]||STYLE_DEFAULTS[key]).toUpperCase()});changed=changed||($("#st_font")?.value!==(snap.fontMain||STYLE_DEFAULTS.fontMain))||($("#st_heading")?.value!==(snap.fontHeading||STYLE_DEFAULTS.fontHeading))||(+$("#st_size")?.value!==(snap.baseSize||16))||(+$("#st_weight")?.value!==(snap.headingWeight||800))||(+$("#st_card_radius")?.value!==(snap.cardRadius??20))||(+$("#st_button_radius")?.value!==(snap.buttonRadius??99))||($("#st_spacing")?.value!==(snap.spacing||"normal"))||($("#st_shadow")?.value!==(snap.shadowPreset||"soft"));status.textContent=changed?"Cambios sin guardar":"Sin cambios pendientes";status.classList.toggle("pending",changed)}}
+function applyPalettePreset(kind){const base={...STYLE_DEFAULTS};const ids={primary:"palette_primary",light:"palette_light",secondary:"palette_secondary",dark:"palette_dark"};Object.entries(ids).forEach(([role,id])=>setColorControl(id,base[{primary:"brandPrimary",light:"brandLight",secondary:"brandSecondary",dark:"brandDark"}[role]]));Object.entries(ids).forEach(([role,id])=>syncPaletteRole(role,$("#st_"+id+"_hex").value));if(kind==="recommended"){Object.entries(base).forEach(([k,v])=>{const map={brandPrimary:"palette_primary",brandLight:"palette_light",brandSecondary:"palette_secondary",brandDark:"palette_dark",bg:"bg",card:"card",windowBg:"window",text:"text",muted:"muted",border:"border",buttonBg:"button",buttonText:"button_text",buttonHover:"hover",headerBg:"header",promoBg:"promo",promoText:"promo_text",footerBg:"footer",footerText:"footer_text",cartBg:"cart",heroBg:"hero",catalogBg:"catalog",categoriesBg:"categories",newsBg:"news",priceColor:"price",saleColor:"sale",linkColor:"link",selectedColor:"selected"};const id=map[k];if(id)setColorControl(id,v)})}updatePaletteBadges();updateStylePreview();}
 function settings(){
+ const st={...STYLE_DEFAULTS,...(cfg.style||{})};
+ const colorControl=(id,label,value)=>`<div class="color-control"><label class="l" for="st_${id}_hex">${label}</label><div class="hex-field"><input type="color" id="st_${id}" value="${esc(value||BRAND_PALETTE.light)}" aria-label="Selector visual: ${label}"><input type="text" id="st_${id}_hex" value="${esc(value||BRAND_PALETTE.light)}" maxlength="7" spellcheck="false" aria-label="Código HEX: ${label}" autocomplete="off"></div></div>`;
+ const originalStyle=JSON.parse(JSON.stringify(st));
+ window.__nvrOriginalStyle=originalStyle;
  $("#af").classList.add("wide");
  $("#af").innerHTML=`<div class="fh"><button class="bk" data-close>${I.back} Volver</button><h2>Ajustes de la tienda</h2></div>
  ${(()=>{const c=cloudStatus();return `<div class="cstat ${c.bad?"bad":""}"><b>${c.bad?"⚠ ":"✓ "}${c.t}</b>${c.d}</div>`})()}
  <div class="f2"><div><label class="l">Nombre de la marca</label><input id="s_brand" value="${esc(cfg.brand)}"></div><div><label class="l">Subtítulo del logo</label><input id="s_sub" value="${esc(cfg.sub)}"></div><div><label class="l">Título de la pestaña del navegador</label><input id="s_page_title" value="${esc(cfg.t.pageTitle||document.title||"NVR Urban Clothing")}"></div></div>
  <div class="f2"><div><label class="l">WhatsApp (código de país + número, sin + ni espacios)</label><input id="s_wa" inputmode="numeric" value="${esc(cfg.wa)}"></div><div><label class="l">Dirección o ciudad</label><input id="s_addr" value="${esc(cfg.addr)}"></div></div>
  <div class="f2"><div><label class="l">Envío gratis desde ($)</label><input id="s_free" data-money inputmode="numeric" value="${fmt(cfg.free)}"></div><div><label class="l">Código de descuento (opcional)</label><input id="s_cp" value="${esc(cfg.cpCode)}" placeholder="Ej: NVR10"></div><div><label class="l">% de descuento del código</label><input id="s_cpp" type="number" min="1" max="90" value="${cfg.cpPct}"></div><div><label class="l">Instagram (usuario, sin @)</label><input id="s_ig" value="${esc(cfg.ig)}"></div><div><label class="l">Horario de atención</label><input id="s_hrs" value="${esc(cfg.hours)}" placeholder="Lunes a sábado de 9 a 20 hs"></div></div>
- <div class="f3"><div><label class="l">Color principal</label><input type="color" id="s_acc" value="${cfg.acc}"></div><div><label class="l">Banner Mujer</label><input type="color" id="s_cA" value="${cfg.cA}"></div><div><label class="l">Banner Hombre</label><input type="color" id="s_cB" value="${cfg.cB}"></div></div>
- <p class="ship" style="margin:0">Los textos de la portada se editan tocándolos directamente en la tienda, y las fotos de los banners con el botón “Cambiar foto”.</p>
- <section class="admin-group">
-  <h3>Personalización visual</h3><p class="admin-help">Elegí cada color con el selector o escribí su código HEX. La vista previa se actualiza al cambiar los valores.</p>
-  <div class="f2">
-   <div><label class="l">Fondo general</label><div class="hex-field"><input type="color" id="st_bg" value="${cfg.style.bg||"#f4f5f2"}"><input id="st_bg_hex" value="${cfg.style.bg||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo de tarjetas</label><div class="hex-field"><input type="color" id="st_card" value="${cfg.style.card||"#ffffff"}"><input id="st_card_hex" value="${cfg.style.card||"#ffffff"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo de ventanas y paneles</label><div class="hex-field"><input type="color" id="st_window" value="${cfg.style.windowBg||"#f4f5f2"}"><input id="st_window_hex" value="${cfg.style.windowBg||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Texto principal</label><div class="hex-field"><input type="color" id="st_text" value="${cfg.style.text||"#17201b"}"><input id="st_text_hex" value="${cfg.style.text||"#17201b"}" maxlength="7"></div></div>
-   <div><label class="l">Texto secundario</label><div class="hex-field"><input type="color" id="st_muted" value="${cfg.style.muted||"#66706a"}"><input id="st_muted_hex" value="${cfg.style.muted||"#66706a"}" maxlength="7"></div></div>
-   <div><label class="l">Bordes</label><div class="hex-field"><input type="color" id="st_border" value="${cfg.style.border||"#dde1dc"}"><input id="st_border_hex" value="${cfg.style.border||"#dde1dc"}" maxlength="7"></div></div>
-   <div><label class="l">Botones</label><div class="hex-field"><input type="color" id="st_button" value="${cfg.style.buttonBg||cfg.acc}"><input id="st_button_hex" value="${cfg.style.buttonBg||cfg.acc}" maxlength="7"></div></div>
-   <div><label class="l">Hover de botones</label><div class="hex-field"><input type="color" id="st_hover" value="${cfg.style.buttonHover||"#17201b"}"><input id="st_hover_hex" value="${cfg.style.buttonHover||"#17201b"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo encabezado</label><div class="hex-field"><input type="color" id="st_header" value="${cfg.style.headerBg||"#f4f5f2"}"><input id="st_header_hex" value="${cfg.style.headerBg||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo banner superior</label><div class="hex-field"><input type="color" id="st_promo" value="${cfg.style.promoBg||"#17201b"}"><input id="st_promo_hex" value="${cfg.style.promoBg||"#17201b"}" maxlength="7"></div></div>
-   <div><label class="l">Texto banner superior</label><div class="hex-field"><input type="color" id="st_promo_text" value="${cfg.style.promoText||"#f4f5f2"}"><input id="st_promo_text_hex" value="${cfg.style.promoText||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo pie de página</label><div class="hex-field"><input type="color" id="st_footer" value="${cfg.style.footerBg||"#f4f5f2"}"><input id="st_footer_hex" value="${cfg.style.footerBg||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo carrito</label><div class="hex-field"><input type="color" id="st_cart" value="${cfg.style.cartBg||"#f4f5f2"}"><input id="st_cart_hex" value="${cfg.style.cartBg||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo portada</label><div class="hex-field"><input type="color" id="st_hero" value="${cfg.style.heroBg||"#f4f5f2"}"><input id="st_hero_hex" value="${cfg.style.heroBg||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo catálogo</label><div class="hex-field"><input type="color" id="st_catalog" value="${cfg.style.catalogBg||"#f4f5f2"}"><input id="st_catalog_hex" value="${cfg.style.catalogBg||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo secciones Mujer/Hombre</label><div class="hex-field"><input type="color" id="st_categories" value="${cfg.style.categoriesBg||"#f4f5f2"}"><input id="st_categories_hex" value="${cfg.style.categoriesBg||"#f4f5f2"}" maxlength="7"></div></div>
-   <div><label class="l">Fondo novedades</label><div class="hex-field"><input type="color" id="st_news" value="${cfg.style.newsBg||"#17201b"}"><input id="st_news_hex" value="${cfg.style.newsBg||"#17201b"}" maxlength="7"></div></div>
-   <div><label class="l">Color de precios</label><div class="hex-field"><input type="color" id="st_price" value="${cfg.style.priceColor||"#17201b"}"><input id="st_price_hex" value="${cfg.style.priceColor||"#17201b"}" maxlength="7"></div></div>
-   <div><label class="l">Color de ofertas</label><div class="hex-field"><input type="color" id="st_sale" value="${cfg.style.saleColor||cfg.acc}"><input id="st_sale_hex" value="${cfg.style.saleColor||cfg.acc}" maxlength="7"></div></div>
+ <p class="ship" style="margin:0">Los textos de la portada se editan tocándolos directamente en la tienda, y las fotos de los banners con el botón “Cambiar foto”. Los cuatro colores principales se administran en Personalización visual.</p>
+ <section class="admin-group" id="visualCustomization">
+  <div class="palette-intro"><div><h3>Personalización visual</h3><p class="admin-help">Diseñá la identidad de NVR Urban desde una paleta central. Los cambios se reflejan al instante en la vista previa y se aplican a la tienda al guardar.</p></div><span class="palette-status" id="paletteStatus">Sin cambios pendientes</span></div>
+  <div class="palette-card">
+   <div><h4>A. Paleta de marca</h4><p class="admin-help">Estos cuatro tonos son la base del diseño. Al cambiar uno, se actualizan los elementos vinculados a ese rol. Después podés personalizar cada elemento por separado.</p></div>
+   <div class="palette-badges" id="paletteSwatches"><span class="palette-badge"><i style="background:#6311B6"></i>Violeta principal</span><span class="palette-badge"><i style="background:#F4F5F2"></i>Fondo claro</span><span class="palette-badge"><i style="background:#DDE1DC"></i>Gris secundario</span><span class="palette-badge"><i style="background:#17201B"></i>Oscuro</span></div>
+   <div class="color-grid">
+    ${colorControl("palette_primary","Violeta principal",st.brandPrimary)}
+    ${colorControl("palette_light","Blanco grisáceo",st.brandLight)}
+    ${colorControl("palette_secondary","Gris claro secundario",st.brandSecondary)}
+    ${colorControl("palette_dark","Negro verdoso",st.brandDark)}
+   </div>
+   <div class="palette-actions"><button class="chip" type="button" data-color-action="original">Restablecer paleta original</button><button class="chip" type="button" data-color-action="recommended">Usar combinación recomendada</button><button class="chip" type="button" data-color-action="undo">Deshacer cambios sin guardar</button></div>
   </div>
-  <div class="f2">
-   <div><label class="l">Tipografía general</label><select id="st_font"><option value='"DM Sans",system-ui,sans-serif'>DM Sans</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="system-ui,sans-serif">Sistema</option></select></div>
-   <div><label class="l">Tipografía de títulos</label><select id="st_heading"><option value='"Syne","DM Sans",sans-serif'>Syne</option><option value='"DM Sans",sans-serif'>DM Sans</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option></select></div>
-   <div><label class="l">Tamaño general (px)</label><input id="st_size" type="number" min="12" max="22" value="${parseInt(cfg.style.baseSize||"16")}"></div>
-   <div><label class="l">Grosor de títulos</label><select id="st_weight"><option value="600">Seminegrita</option><option value="700">Negrita</option><option value="800">Extra negrita</option></select></div>
-   <div><label class="l">Esquinas tarjetas (px)</label><input id="st_card_radius" type="number" min="0" max="40" value="${cfg.style.cardRadius??20}"></div>
-   <div><label class="l">Esquinas botones (px)</label><input id="st_button_radius" type="number" min="0" max="60" value="${cfg.style.buttonRadius??99}"></div>
-   <div><label class="l">Espaciado general</label><select id="st_spacing"><option value="compact">Compacto</option><option value="normal">Normal</option><option value="relaxed">Amplio</option></select></div>
-   <div><label class="l">Sombra de tarjetas</label><select id="st_shadow"><option value="soft">Suave</option><option value="medium">Media</option><option value="strong">Marcada</option></select></div>
+  <div class="admin-group">
+   <h3>B. Colores de la tienda</h3><p class="admin-help">Fondos de cada zona. Los valores iniciales ya están combinados para que el violeta destaque sin saturar la página.</p>
+   <div class="color-grid">
+    ${colorControl("bg","Fondo general",st.bg)}
+    ${colorControl("header","Encabezado",st.headerBg)}
+    ${colorControl("promo","Banner superior",st.promoBg)}
+    ${colorControl("hero","Portada",st.heroBg)}
+    ${colorControl("catalog","Catálogo",st.catalogBg)}
+    ${colorControl("categories","Secciones Mujer y Hombre",st.categoriesBg)}
+    ${colorControl("news","Novedades",st.newsBg)}
+    ${colorControl("card","Tarjetas de productos",st.card)}
+    ${colorControl("window","Ventanas y paneles",st.windowBg)}
+    ${colorControl("cart","Carrito de compras",st.cartBg)}
+    ${colorControl("footer","Pie de página",st.footerBg)}
+   </div>
   </div>
-  <div class="admin-preview"><b>Vista previa</b><div class="sample" id="stylePreview"><h3>NVR Urban</h3><p>Así se verán los textos, tarjetas y botones.</p><button class="btn" type="button">Botón de ejemplo</button></div></div>
+  <div class="admin-group">
+   <h3>C. Textos y elementos</h3><p class="admin-help">Mantené contraste y jerarquía. El texto secundario usa el oscuro de marca con menor intensidad visual.</p>
+   <div class="color-grid">
+    ${colorControl("text","Títulos y texto principal",st.text)}
+    ${colorControl("muted","Texto secundario",st.muted)}
+    ${colorControl("promo_text","Texto del banner superior",st.promoText)}
+    ${colorControl("footer_text","Texto del pie de página",st.footerText)}
+    ${colorControl("border","Bordes y separadores",st.border)}
+    ${colorControl("price","Precios",st.priceColor)}
+    ${colorControl("sale","Ofertas y descuentos",st.saleColor)}
+   </div>
+  </div>
+  <div class="admin-group">
+   <h3>D. Botones e interacciones</h3><p class="admin-help">Usá el violeta para las acciones principales y el tono oscuro para el estado hover.</p>
+   <div class="color-grid">
+    ${colorControl("button","Fondo de botones",st.buttonBg)}
+    ${colorControl("button_text","Texto de botones",st.buttonText)}
+    ${colorControl("hover","Hover de botones",st.buttonHover)}
+    ${colorControl("link","Enlaces",st.linkColor)}
+    ${colorControl("selected","Elementos seleccionados",st.selectedColor)}
+   </div>
+  </div>
+  <div class="admin-group">
+   <h3>Tipografía y forma</h3><p class="admin-help">Ajustá la personalidad visual sin alterar la estructura de la tienda.</p>
+   <div class="f2">
+    <div><label class="l">Tipografía general</label><select id="st_font"><option value='"DM Sans",system-ui,sans-serif'>DM Sans</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="system-ui,sans-serif">Sistema</option></select></div>
+    <div><label class="l">Tipografía de títulos</label><select id="st_heading"><option value='"Syne","DM Sans",sans-serif'>Syne</option><option value='"DM Sans",sans-serif'>DM Sans</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option></select></div>
+    <div><label class="l">Tamaño general (px)</label><input id="st_size" type="number" min="12" max="22" value="${parseInt(st.baseSize||"16")}"></div>
+    <div><label class="l">Grosor de títulos</label><select id="st_weight"><option value="600">Seminegrita</option><option value="700">Negrita</option><option value="800">Extra negrita</option></select></div>
+    <div><label class="l">Esquinas de tarjetas (px)</label><input id="st_card_radius" type="number" min="0" max="40" value="${st.cardRadius??20}"></div>
+    <div><label class="l">Esquinas de botones (px)</label><input id="st_button_radius" type="number" min="0" max="60" value="${st.buttonRadius??99}"></div>
+    <div><label class="l">Espaciado general</label><select id="st_spacing"><option value="compact">Compacto</option><option value="normal">Normal</option><option value="relaxed">Amplio</option></select></div>
+    <div><label class="l">Sombra de tarjetas</label><select id="st_shadow"><option value="soft">Sutil</option><option value="medium">Media</option><option value="strong">Marcada</option></select></div>
+   </div>
+  </div>
+  <div class="admin-group">
+   <div><h3>Vista previa de la tienda</h3><p class="admin-help">Esta mini tienda muestra cómo se combinan encabezado, banner, textos, botones, productos, ofertas, secciones, carrito y pie de página.</p></div>
+   <div class="style-preview" id="stylePreview">
+    <div class="pv-promo">ENVÍOS A TODO EL PAÍS · NVR URBAN</div>
+    <div class="pv-header"><div class="pv-brand">NVR<small>URBAN CLOTHING</small></div><div class="pv-nav">TODO&nbsp;&nbsp; MUJER&nbsp;&nbsp; HOMBRE&nbsp;&nbsp; OFERTAS</div><span>♡　☰</span></div>
+    <div class="pv-content">
+     <div class="pv-heading"><b>ESTILO <em>URBANO.</em><br>HECHO PARA VOS.</b><p>Prendas seleccionadas, diseño simple y una identidad clara.</p></div>
+     <div class="pv-actions"><button class="pv-button">Ver colección</button><button class="pv-button alt">Explorar</button><button class="pv-button hover-demo">Hover</button></div>
+     <div class="pv-cards">
+      <div class="pv-product"><div class="pv-product-art">✦</div><div class="pv-product-info"><b>Remera esencial</b><small>Hombre · Algodón</small><strong>$ 28.900</strong></div></div>
+      <div class="pv-product"><div class="pv-product-art">✧</div><div class="pv-product-info"><span class="pv-sale">OFERTA</span><b>Campera urbana</b><small>Mujer · Temporada</small><strong>$ 54.900</strong></div></div>
+      <div class="pv-product"><div class="pv-product-art">◈</div><div class="pv-product-info"><b>Pantalón recto</b><small>Unisex · Básicos</small><strong>$ 39.500</strong></div></div>
+     </div>
+     <div class="pv-sections"><div class="pv-section">MUJER ↗</div><div class="pv-section">HOMBRE ↗</div></div>
+     <div class="pv-cart"><span>Tu carrito · 2 productos</span><b>Ver pedido →</b></div>
+    </div>
+    <div class="pv-footer"><b>NVR URBAN</b><span>Instagram · WhatsApp · Ayuda</span></div>
+   </div>
+   <p class="preview-note">La muestra de “Hover” representa el color que se usa al pasar el cursor. En la tienda real el efecto se activa al interactuar con el botón.</p>
+  </div>
  </section>
  <section class="admin-group">
   <h3>Logo y favicon</h3><p class="admin-help">Las imágenes se guardan usando el bucket store-images del proyecto Supabase que ya tiene tu tienda.</p>
@@ -616,7 +682,7 @@ function settings(){
  </section>
  ${CLOUD?cloudBox():`<div><label class="l">Contraseña de administrador (vacío = no cambiarla)</label><input id="s_pass" type="password" autocomplete="new-password" placeholder="Nueva contraseña"></div>`}
  <button class="btn full" id="ssave">Guardar ajustes</button>${CLOUD?"":`<button class="rm" id="rst" style="justify-self:start">Restablecer tienda de ejemplo</button>`}`;
- $("#st_font").value=cfg.style.fontMain||'"DM Sans",system-ui,sans-serif';$("#st_heading").value=cfg.style.fontHeading||'"Syne","DM Sans",sans-serif';$("#st_weight").value=String(cfg.style.headingWeight||800);$("#st_spacing").value=cfg.style.spacing||"normal";$("#st_shadow").value=cfg.style.shadowPreset||"soft";$("#s_logo_mode").value=cfg.logoMode||"beside";$("#s_logo_position").value=cfg.logoPosition||"left";
+ $("#st_font").value=st.fontMain||'"DM Sans",system-ui,sans-serif';$("#st_heading").value=st.fontHeading||'"Syne","DM Sans",sans-serif';$("#st_weight").value=String(st.headingWeight||800);$("#st_spacing").value=st.spacing||"normal";$("#st_shadow").value=st.shadowPreset||"soft";$("#s_logo_mode").value=cfg.logoMode||"beside";$("#s_logo_position").value=cfg.logoPosition||"left";updateStylePreview();
  show("#admin");
 }
 function enterAdmin(){setAdmin(true);closeAll();toast("Modo edición activado: tocá cualquier texto para cambiarlo");if(CLOUD)loadCloud().then(()=>{applyCfg();render(false);renderCart()}).catch(()=>{})}
@@ -640,6 +706,7 @@ document.addEventListener("click",e=>{
  if(!e.target.closest(".sortw")){const sp=$("#sortp");if(sp)sp.hidden=true}
  const t=e.target.closest("button,a,[data-open]");if(!t)return;
  const d=t.dataset;
+ if(d.colorAction){e.preventDefault();if(d.colorAction==="original"||d.colorAction==="recommended"){applyPalettePreset(d.colorAction);toast(d.colorAction==="original"?"Paleta original restaurada en la vista previa":"Combinación recomendada aplicada en la vista previa")}else if(d.colorAction==="undo"){const snap=window.__nvrOriginalStyle||STYLE_DEFAULTS;const map={brandPrimary:"palette_primary",brandLight:"palette_light",brandSecondary:"palette_secondary",brandDark:"palette_dark",bg:"bg",card:"card",windowBg:"window",text:"text",muted:"muted",border:"border",buttonBg:"button",buttonText:"button_text",buttonHover:"hover",headerBg:"header",promoBg:"promo",promoText:"promo_text",footerBg:"footer",footerText:"footer_text",cartBg:"cart",heroBg:"hero",catalogBg:"catalog",categoriesBg:"categories",newsBg:"news",priceColor:"price",saleColor:"sale",linkColor:"link",selectedColor:"selected"};Object.entries(map).forEach(([key,id])=>setColorControl(id,snap[key]||STYLE_DEFAULTS[key]));$("#st_font").value=snap.fontMain||STYLE_DEFAULTS.fontMain;$("#st_heading").value=snap.fontHeading||STYLE_DEFAULTS.fontHeading;$("#st_size").value=snap.baseSize||16;$("#st_weight").value=String(snap.headingWeight||800);$("#st_card_radius").value=snap.cardRadius??20;$("#st_button_radius").value=snap.buttonRadius??99;$("#st_spacing").value=snap.spacing||"normal";$("#st_shadow").value=snap.shadowPreset||"soft";updatePaletteBadges();updateStylePreview();toast("Cambios pendientes deshechos")};return}
  if(d.imgbtn){e.preventDefault();pick(u=>{cfg.img[d.imgbtn]=u;if(saveCfg())applyCfg()});return}
  if(d.imgrm){e.preventDefault();delete cfg.img[d.imgrm];saveCfg();applyCfg();return}
  if(d.go||d.f){if(t.tagName==="A"&&isAdmin&&e.target.closest(".eb"))return;F={f:d.go||d.f,q:"",type:"",sort:F.sort};syncIn();render();$("#mnav").classList.remove("show")}
@@ -686,8 +753,13 @@ document.addEventListener("click",e=>{
  }
  if(id==="ssave"){
   cfg.brand=$("#s_brand").value.trim()||CFG0.brand;cfg.sub=$("#s_sub").value.trim();cfg.t={...(cfg.t||{}),pageTitle:$("#s_page_title").value.trim()||"NVR Urban Clothing"};cfg.wa=$("#s_wa").value.replace(/\D/g,"")||cfg.wa;cfg.addr=$("#s_addr").value.trim();
-  cfg.free=num($("#s_free").value)||cfg.free;cfg.cpCode=$("#s_cp").value.trim().toUpperCase();cfg.cpPct=Math.min(90,Math.max(1,+$("#s_cpp").value||10));cfg.ig=$("#s_ig").value.trim().replace(/^@/,"");cfg.hours=$("#s_hrs").value.trim();coupon=false;cfg.acc=$("#s_acc").value;cfg.cA=$("#s_cA").value;cfg.cB=$("#s_cB").value;
-  cfg.style={...(cfg.style||{}),bg:$("#st_bg_hex").value.trim(),card:$("#st_card_hex").value.trim(),windowBg:$("#st_window_hex").value.trim(),text:$("#st_text_hex").value.trim(),muted:$("#st_muted_hex").value.trim(),border:$("#st_border_hex").value.trim(),buttonBg:$("#st_button_hex").value.trim(),buttonHover:$("#st_hover_hex").value.trim(),headerBg:$("#st_header_hex").value.trim(),promoBg:$("#st_promo_hex").value.trim(),promoText:$("#st_promo_text_hex").value.trim(),footerBg:$("#st_footer_hex").value.trim(),cartBg:$("#st_cart_hex").value.trim(),fontMain:$("#st_font").value,fontHeading:$("#st_heading").value,baseSize:Math.max(12,Math.min(22,+$("#st_size").value||16)),headingWeight:+$("#st_weight").value||800,cardRadius:Math.max(0,Math.min(40,$("#st_card_radius").value===""?20:Number($("#st_card_radius").value))),buttonRadius:Math.max(0,Math.min(60,$("#st_button_radius").value===""?99:Number($("#st_button_radius").value))),heroBg:$("#st_hero_hex").value.trim(),catalogBg:$("#st_catalog_hex").value.trim(),categoriesBg:$("#st_categories_hex").value.trim(),newsBg:$("#st_news_hex").value.trim(),priceColor:$("#st_price_hex").value.trim(),saleColor:$("#st_sale_hex").value.trim(),spacing:$("#st_spacing").value,shadowPreset:$("#st_shadow").value,cardShadow:$("#st_shadow").value==="strong"?"0 20px 42px -14px #000":$("#st_shadow").value==="medium"?"0 12px 28px -18px #000":"0 18px 34px -22px #000"};
+  cfg.free=num($("#s_free").value)||cfg.free;cfg.cpCode=$("#s_cp").value.trim().toUpperCase();cfg.cpPct=Math.min(90,Math.max(1,+$("#s_cpp").value||10));cfg.ig=$("#s_ig").value.trim().replace(/^@/,"");cfg.hours=$("#s_hrs").value.trim();coupon=false;
+  const hexValue=id=>{const x=$("#st_"+id+"_hex");return x?x.value.trim().toUpperCase():""};
+  const colorKeys={palette_primary:"brandPrimary",palette_light:"brandLight",palette_secondary:"brandSecondary",palette_dark:"brandDark",bg:"bg",card:"card",window:"windowBg",text:"text",muted:"muted",border:"border",button:"buttonBg",button_text:"buttonText",hover:"buttonHover",header:"headerBg",promo:"promoBg",promo_text:"promoText",footer:"footerBg",footer_text:"footerText",cart:"cartBg",hero:"heroBg",catalog:"catalogBg",categories:"categoriesBg",news:"newsBg",price:"priceColor",sale:"saleColor",link:"linkColor",selected:"selectedColor"};
+  const invalid=Object.keys(colorKeys).filter(id=>!/^#[0-9A-F]{6}$/.test(hexValue(id)));if(invalid.length){toast("Revisá los códigos HEX marcados: deben tener formato #RRGGBB");$("#st_"+invalid[0]+"_hex").focus();return}
+  const nextStyle={...(cfg.style||{})};Object.entries(colorKeys).forEach(([id,key])=>nextStyle[key]=hexValue(id));
+  nextStyle.fontMain=$("#st_font").value;nextStyle.fontHeading=$("#st_heading").value;nextStyle.baseSize=Math.max(12,Math.min(22,+$("#st_size").value||16));nextStyle.headingWeight=+$("#st_weight").value||800;nextStyle.cardRadius=Math.max(0,Math.min(40,$("#st_card_radius").value===""?20:Number($("#st_card_radius").value)));nextStyle.buttonRadius=Math.max(0,Math.min(60,$("#st_button_radius").value===""?99:Number($("#st_button_radius").value)));nextStyle.spacing=$("#st_spacing").value;nextStyle.shadowPreset=$("#st_shadow").value;nextStyle.cardShadow=$("#st_shadow").value==="strong"?"0 18px 34px -12px rgba(23,32,27,.34)":$("#st_shadow").value==="medium"?"0 12px 26px -16px rgba(23,32,27,.25)":"0 10px 24px -18px rgba(23,32,27,.18)";
+  cfg.style=nextStyle;cfg.acc=nextStyle.brandPrimary;cfg.cA=nextStyle.brandSecondary;cfg.cB=nextStyle.brandSecondary;
   cfg.logoMode=$("#s_logo_mode").value;cfg.logoWidth=Math.max(24,Math.min(180,+$("#s_logo_width").value||54));cfg.logoPosition=$("#s_logo_position").value;
   const sp=$("#s_pass");if(sp&&sp.value.trim())cfg.pass=sp.value.trim();
   if(saveCfg()){applyCfg();renderCart();closeAll();toast("Ajustes guardados")}
@@ -727,11 +799,10 @@ document.addEventListener("input",e=>{
  if(t.hasAttribute("data-money")){const n=num(t.value);t.value=n?fmt(n):""}
  if(t.dataset.k&&E){E[t.dataset.k]=t.hasAttribute("data-money")?num(t.value):t.type==="checkbox"?t.checked:t.value;pvDraw()}
  if(t.dataset.ck){CK[t.dataset.ck]=t.value;if(t.dataset.ck==="prov"){const pr=geoProvinces.find(x=>x.nombre.toLowerCase()===t.value.trim().toLowerCase());if(pr&&pr.id!==CK.provId){CK.provId=pr.id;CK.loc="";loadGeoLocalities(pr.id)}else if(!pr){CK.provId="";CK.loc="";geoLocalities=[];const ld=$("#locOptions"),li=$("#locSearch");if(ld)ld.innerHTML="";if(li){li.value="";li.disabled=true;li.placeholder="Primero elegí una provincia"}}}}
- if(t.id&&/^st_/.test(t.id)&&t.type==="color"){const h=$("#"+t.id+"_hex");if(h)h.value=t.value}
- if(t.id&&/_hex$/.test(t.id)&&/^#[0-9a-fA-F]{6}$/.test(t.value)){const c=$("#"+t.id.slice(0,-4));if(c)c.value=t.value}
- if(t.id&&/^st_/.test(t.id)){const v=$("#stylePreview");if(v){v.style.background=$("#st_bg_hex").value;v.style.color=$("#st_text_hex").value;v.style.fontFamily=$("#st_font").value;v.style.borderColor=$("#st_border_hex").value;v.style.borderRadius=($("#st_card_radius").value===""?20:$("#st_card_radius").value)+"px";const h=v.querySelector("h3");if(h){h.style.fontFamily=$("#st_heading").value;h.style.fontWeight=$("#st_weight").value}const b=v.querySelector("button");if(b){b.style.background=$("#st_button_hex").value;b.style.borderRadius=($("#st_button_radius").value===""?99:$("#st_button_radius").value)+"px";b.style.color="#fff";b.style.fontFamily=$("#st_font").value}}}
- if(t.dataset.ci!==undefined&&E){const i=+t.dataset.ci,o=E.colors[i],v=t.value.toLowerCase();if(v!==o){if(E.colors.some((c,k)=>k!==i&&c.toLowerCase()===v)){toast("Ese color ya está agregado");return}E.colors[i]=v;if(E.cimgs[o]){E.cimgs[v]=E.cimgs[o];delete E.cimgs[o]}if(E.cn[o]){E.cn[v]=E.cn[o];delete E.cn[o]}const sw=$(`[data-sw="${i}"]`);if(sw)sw.style.background=v;pvDraw()}}
- if(t.dataset.cn!==undefined&&E){const c=E.colors[+t.dataset.cn];if(c!==undefined){if(t.value.trim())E.cn[c]=t.value;else delete E.cn[c]}}
+ if(t.id&&/^st_/.test(t.id)&&t.type==="color"){const h=$("#"+t.id+"_hex");if(h){h.value=t.value.toUpperCase();h.classList.remove("hex-invalid")}}
+ if(t.id&&/_hex$/.test(t.id)){const valid=/^#[0-9a-fA-F]{6}$/.test(t.value);t.classList.toggle("hex-invalid",!valid);if(valid){const c=$("#"+t.id.slice(0,-4));if(c)c.value=t.value.toUpperCase()}}
+ const paletteRole=t.id&&t.id.match(/^st_palette_(primary|light|secondary|dark)(?:_hex)?$/);if(paletteRole){const role=paletteRole[1],key="palette_"+role,val=$("#st_"+key+"_hex")?.value;if(val&&/^#[0-9a-fA-F]{6}$/.test(val))syncPaletteRole(role,val.toUpperCase())}
+ if(t.id&&/^st_/.test(t.id)){updatePaletteBadges();updateStylePreview()}
  if(t.id==="q"||t.id==="q2"){F.q=t.value.toLowerCase().trim();syncIn();render(false)}
 });
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.ci!==undefined&&E){drawEditor();return}if(t.dataset.k&&E&&!t.hasAttribute("data-money")&&t.type!=="checkbox"){E[t.dataset.k]=t.value;pvDraw()}});
