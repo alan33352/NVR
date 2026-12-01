@@ -246,6 +246,21 @@ nav,.bar>.search{display:none}.menu{display:grid}.mnav .search{display:flex}
 @media (max-width:860px){.gal{aspect-ratio:4/5;max-height:62vh;min-height:0}.gal>svg{width:45%}.sortb span{display:none}}
 @media (max-width:520px){.tsel{grid-template-columns:repeat(2,1fr)}.tab{padding:9px 13px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.hero h1 span b{transform:none}}
+
+/* ---- ficha de producto en celular: color, talle y comprar a la vista ---- */
+@media (max-width:860px){
+ .mb{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .modal{padding:12px}
+ .gal{aspect-ratio:auto;width:100%;height:min(92vw,40vh);height:min(92vw,40dvh);max-height:none}
+ .md{padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
+ .md h2{font-size:24px;line-height:1.15}.md .big{font-size:26px}
+ .md>.dsc{order:3}.md>.rl{order:4}.md>.bk{order:5}
+ .md>.buy{position:sticky;bottom:calc(-1px - env(safe-area-inset-bottom,0px));z-index:4;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));margin:0 -18px;padding-left:18px;padding-right:18px;box-shadow:0 -10px 18px -12px rgba(0,0,0,.35);border-top:1px solid var(--line)}
+ .mb .x{position:fixed;top:calc(22px + env(safe-area-inset-top,0px));right:24px}
+}
+@media (max-width:860px) and (max-height:720px){.gal{height:28vh;height:28dvh}.md{gap:10px}.md h2{font-size:22px}.md .big{font-size:24px}}
+.cst{flex-basis:100%;font-weight:700;color:var(--ink)}.cst.bad{border-color:#b3372f!important;color:#b3372f!important}.cst.good{border-color:var(--ok)!important}
+.cstat{padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:13px;line-height:1.45}.cstat.bad{border-color:#b3372f;color:#b3372f}.cstat b{display:block;font-size:14px;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -362,7 +377,7 @@ const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCod
 const SB_URL="PEGAR_AQUI_TU_PROJECT_URL",SB_KEY="PEGAR_AQUI_TU_ANON_PUBLIC_KEY",BUCKET="store-images";
 const SB_SET=!!(SB_URL&&SB_KEY&&!/^PEGAR/.test(SB_URL)&&!/^PEGAR/.test(SB_KEY)),CLOUD=SB_SET&&!!window.supabase;
 const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
-let loading=CLOUD;
+let loading=CLOUD,cloudErr="";
 let cfg={...CFG0,...store.get(CLOUD?"tr_cache_cfg":"tr_cfg",{})};delete cfg.pass;if(!CLOUD){const o=store.get("tr_cfg",{});cfg.pass=o.pass&&o.pass!=="nvr2026"?o.pass:"46785823"}
 let prods=CLOUD?store.get("tr_cache_prod",[]):(store.get("tr_prod",null)||base.map(p=>({...p}))),cart=store.get("tr_cart",[]),favs=store.get("tr_favs",[]);
 let F={f:"todo",q:"",type:"",sort:""},isAdmin=false,E=null,theme="light";const DEF={};
@@ -373,8 +388,8 @@ function fail(e){const m=String(e&&e.message||e||"");toast(/row-level|rls|jwt|po
 function saveCfg(){if(!CLOUD)return store.set("tr_cfg",cfg);sb.from("store_config").upsert({id:1,data:cfgPub(),updated_at:new Date().toISOString()}).then(r=>{if(r.error)fail(r.error);else cache()},fail);return true}
 const saveProds=()=>CLOUD?true:store.set("tr_prod",prods);
 async function saveProd(p){try{const r=await sb.from("products").upsert({id:p.id,sort:p.sort||0,data:p,updated_at:new Date().toISOString()});if(r.error)throw r.error;return true}catch(e){fail(e);return false}}
-async function loadCloud(){const[c,r]=await Promise.all([sb.from("store_config").select("data").eq("id",1).maybeSingle(),sb.from("products").select("id,sort,data").order("sort",{ascending:true})]);if(c.error)throw c.error;if(r.error)throw r.error;
- cfg={...CFG0,...((c.data&&c.data.data)||{})};delete cfg.pass;cfg.t=cfg.t||{};cfg.img=cfg.img||{};prods=(r.data||[]).map(x=>norm({...x.data,id:x.id,sort:x.sort}));cache()}
+async function loadCloud(){try{const[c,r]=await Promise.all([sb.from("store_config").select("data").eq("id",1).maybeSingle(),sb.from("products").select("id,sort,data").order("sort",{ascending:true})]);if(c.error)throw c.error;if(r.error)throw r.error;
+ cfg={...CFG0,...((c.data&&c.data.data)||{})};delete cfg.pass;cfg.t=cfg.t||{};cfg.img=cfg.img||{};prods=(r.data||[]).map(x=>norm({...x.data,id:x.id,sort:x.sort}));cloudErr="";cache()}catch(e){cloudErr=String(e&&e.message||e||"error");throw e}}
 async function upImg(blob){const path=`p/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;const r=await sb.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(r.error)throw r.error;return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
 
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2400)}
@@ -412,7 +427,7 @@ function render(a=true){
  $("#ttl").textContent={todo:"Todas las prendas",mujer:"Mujer",hombre:"Hombre",oferta:"Ofertas",fav:"Tus favoritos"}[F.f];
  $("#backslot").innerHTML=(F.f!=="todo"||F.q||F.type)?`<button class="chip" id="back">${I.back} Volver</button>`:"";
  $("#favN").textContent=favs.length;if(!loading)cache();
- $("#stats").innerHTML=isAdmin?`<span><b>${prods.length}</b>Productos</span><span><b>${prods.filter(p=>!p.hidden).length}</b>Visibles</span><span><b>${prods.filter(p=>p.hidden).length}</b>Ocultos</span><span><b>${prods.filter(p=>p.sold).length}</b>Agotados</span>`:"";
+ $("#stats").innerHTML=isAdmin?`<span><b>${prods.length}</b>Productos</span><span><b>${prods.filter(p=>!p.hidden).length}</b>Visibles</span><span><b>${prods.filter(p=>p.hidden).length}</b>Ocultos</span><span><b>${prods.filter(p=>p.sold).length}</b>Agotados</span><span class="cst ${cloudStatus().bad?"bad":"good"}">${cloudStatus().bad?"⚠ "+cloudStatus().t+" · los cambios no se ven en otros dispositivos":"☁ "+cloudStatus().t}</span>`:"";
 }
 let step=0,coupon=false;const CK={name:"",ent:"Envío a domicilio",addr:"",pay:"Transferencia",note:""};
 function totals(){const items=cart.map((i,ix)=>({...i,p:prods.find(p=>p.id===i.id),ix})).filter(x=>x.p&&!x.p.hidden&&!x.p.sold);const sub=items.reduce((a,x)=>a+x.p.price*x.qty,0),disc=coupon&&cfg.cpCode?Math.round(sub*cfg.cpPct/100):0;return{items,sub,disc,tot:sub-disc}}
@@ -443,7 +458,7 @@ function openProduct(id){
  const p=prods.find(x=>x.id==id);if(!p)return;
  let sz=null,col=p.colors[0],q=1,gi=0,err=false;const IM=()=>cImgs(p,col),pct=p.old?Math.round((1-p.price/p.old)*100):0;
  const R=prods.filter(r=>r.id!==p.id&&!r.hidden&&!r.sold&&r.cat===p.cat).slice(0,3);
- const rel=R.length?`<div class="blk"><div class="lh"><span>También te puede gustar</span></div><div class="rg">${R.map(r=>`<button class="rc" data-open="${r.id}"><span class="rt" style="background:${bgOf(r.colors[0])}">${cv(r)?`<img src="${cv(r)}" alt="">`:svg(r.type,r.colors[0])}</span><b>${esc(r.name)}</b><em>${money(r.price)}</em></button>`).join("")}</div></div>`:"";
+ const rel=R.length?`<div class="blk rl"><div class="lh"><span>También te puede gustar</span></div><div class="rg">${R.map(r=>`<button class="rc" data-open="${r.id}"><span class="rt" style="background:${bgOf(r.colors[0])}">${cv(r)?`<img src="${cv(r)}" alt="">`:svg(r.type,r.colors[0])}</span><b>${esc(r.name)}</b><em>${money(r.price)}</em></button>`).join("")}</div></div>`:"";
  const slide=i=>{const n=IM().length;if(!n)return;gi=(i+n)%n;$$(".sl,.dt").forEach(e=>e.classList.toggle("on",+e.dataset.i===gi))};
  const auto=()=>{clearInterval(gt);if(IM().length>1)gt=setInterval(()=>slide(gi+1),4000)};
  const draw=()=>{
@@ -501,8 +516,14 @@ function drawEditor(){
  <button class="btn full" id="psave">${E.isNew?"Publicar producto":"Guardar cambios"}</button>${E.isNew?"":`<button class="rm" data-del="${E.id}" style="justify-self:start">Eliminar producto</button>`}`;
  pvDraw();$("#af").scrollTop=y;
 }
+function cloudStatus(){
+ if(!SB_SET)return {bad:1,t:"Sin conectar a Supabase",d:"Falta pegar el Project URL y la anon key al principio del script del index.html (y volver a publicar en Vercel). Mientras tanto, lo que cargues se guarda solo en este dispositivo."};
+ if(!window.supabase)return {bad:1,t:"No cargó la librería de Supabase",d:"Revisá la conexión a internet y recargá la página."};
+ if(cloudErr){const m=cloudErr,h=/relation|does not exist|schema cache|Could not find the table/i.test(m)?"Falta ejecutar el SQL (supabase-setup.sql) en Supabase.":/api key|jwt|apikey|invalid/i.test(m)?"La anon key o el Project URL están mal copiados.":/fetch|network|failed/i.test(m)?"No hay conexión con Supabase: revisá el Project URL.":"";return {bad:1,t:"Error al conectar con Supabase",d:(h?h+" ":"")+"Detalle: "+m.slice(0,120)}}
+ if(loading)return {t:"Conectando con Supabase…",d:""};
+ return {t:"Conectada a Supabase",d:`Productos en la nube: ${prods.length}. Lo que cargues se ve igual en la compu y en el celular.`}}
 function cloudBox(){const lp=store.get("tr_prod",null),lc=store.get("tr_cfg",{}),has=!store.get("tr_migrated",false)&&((lp&&lp.length)||Object.keys(lc||{}).length);
- return `<div class="cb"><b>Conectada a Supabase</b><p class="ship" style="margin:0">Todo lo que cargues se guarda en la nube y se ve igual en la compu y en el celular.</p>${has?`<button class="chip" id="migr">Subir lo que cargué en esta computadora</button>`:""}${prods.length?"":`<button class="chip" id="samp">Cargar productos de ejemplo</button>`}</div>`}
+ return `<div class="cb"><p class="ship" style="margin:0">Todo lo que cargues se guarda en la nube y se ve igual en la compu y en el celular.</p>${has?`<button class="chip" id="migr">Subir lo que cargué en esta computadora</button>`:""}${prods.length?"":`<button class="chip" id="samp">Cargar productos de ejemplo</button>`}</div>`}
 async function migrate(btn){const lp=store.get("tr_prod",[])||[],lc=store.get("tr_cfg",{})||{};
  if(!lp.length&&!Object.keys(lc).length){toast("No hay datos de la tienda en este navegador");return}
  btn.disabled=true;toast("Subiendo… no cierres la página");
@@ -517,6 +538,7 @@ async function loadSamples(btn){btn.disabled=true;try{const rows=base.map((x,i)=
 function settings(){
  $("#af").classList.add("wide");
  $("#af").innerHTML=`<div class="fh"><button class="bk" data-close>${I.back} Volver</button><h2>Ajustes de la tienda</h2></div>
+ ${(()=>{const c=cloudStatus();return `<div class="cstat ${c.bad?"bad":""}"><b>${c.bad?"⚠ ":"✓ "}${c.t}</b>${c.d}</div>`})()}
  <div class="f2"><div><label class="l">Nombre de la marca</label><input id="s_brand" value="${esc(cfg.brand)}"></div><div><label class="l">Subtítulo del logo</label><input id="s_sub" value="${esc(cfg.sub)}"></div></div>
  <div class="f2"><div><label class="l">WhatsApp (código de país + número, sin + ni espacios)</label><input id="s_wa" inputmode="numeric" value="${esc(cfg.wa)}"></div><div><label class="l">Dirección o ciudad</label><input id="s_addr" value="${esc(cfg.addr)}"></div></div>
  <div class="f2"><div><label class="l">Envío gratis desde ($)</label><input id="s_free" data-money inputmode="numeric" value="${fmt(cfg.free)}"></div><div><label class="l">Código de descuento (opcional)</label><input id="s_cp" value="${esc(cfg.cpCode)}" placeholder="Ej: NVR10"></div><div><label class="l">% de descuento del código</label><input id="s_cpp" type="number" min="1" max="90" value="${cfg.cpPct}"></div><div><label class="l">Instagram (usuario, sin @)</label><input id="s_ig" value="${esc(cfg.ig)}"></div><div><label class="l">Horario de atención</label><input id="s_hrs" value="${esc(cfg.hours)}" placeholder="Lunes a sábado de 9 a 20 hs"></div></div>
@@ -648,7 +670,7 @@ $$("[data-img]").forEach(e=>e.insertAdjacentHTML("beforeend",`<button class="eb"
 const TY=[["","Todas",'<path d="M10 10h32v32H10zM58 10h32v32H58zM10 58h32v32H10zM58 58h32v32H58z" fill="currentColor"/>'],["top","Remeras y camisas",SH.top],["pant","Pantalones",SH.pant],["dress","Vestidos",SH.dress],["jacket","Abrigos",SH.jacket]];
 $("#types").innerHTML=TY.map(([v,t,p])=>`<button class="ty" data-ty="${v}" aria-pressed="${v===""}"><svg width="18" height="18" viewBox="0 0 100 100">${p}</svg>${t}</button>`).join("");
 setTheme(document.documentElement.dataset.theme||"light");applyCfg();render();renderCart();
-if(CLOUD)loadCloud().then(()=>{loading=false;applyCfg();render(false);renderCart()}).catch(()=>{loading=false;render(false);toast("No se pudo cargar la tienda. Revisá tu conexión.")});
+if(CLOUD)loadCloud().then(()=>{loading=false;applyCfg();render(false);renderCart()}).catch(e=>{loading=false;cloudErr=String(e&&e.message||e||"error");render(false);toast("No se pudo cargar la tienda. Revisá tu conexión.")});
 else if(SB_SET)toast("No se pudo cargar Supabase. Revisá tu conexión.");
 </script>
 </body>
