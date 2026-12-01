@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <title>NVR Urban Clothing</title>
+<link rel="icon" id="fav" href="data:,">
 <script>try{var t=localStorage.getItem("tr_theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -262,6 +263,16 @@ nav,.bar>.search{display:none}.menu{display:grid}.mnav .search{display:flex}
 }
 .cst{flex-basis:100%;font-weight:700;color:var(--ink)}.cst.bad{border-color:#b3372f!important;color:#b3372f!important}.cst.good{border-color:var(--ok)!important}
 .cstat{padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:13px;line-height:1.45}.cstat.bad{border-color:#b3372f;color:#b3372f}.cstat b{display:block;font-size:14px;margin-bottom:2px}
+
+body{font-size:var(--fs,16px);font-family:var(--font,"DM Sans",system-ui,sans-serif)}h1,h2,h3{font-family:var(--hfont,Syne,"DM Sans",sans-serif)}
+.btn:hover{background:var(--btnh,var(--acc))}.pr{color:var(--price,inherit)}.tag{background:var(--tagbg,var(--ink))}.promo{background:var(--promo,var(--ink));color:var(--promoc,var(--bg))}.drawer{background:var(--cartbg,var(--bg))}footer{background:var(--foot,transparent)}.card{border-radius:var(--rad,20px)}
+.lt{display:block}.lg2{width:auto;max-width:200px;object-fit:contain}
+.cbw{position:relative}.cbl{position:absolute;left:0;right:0;top:100%;z-index:5;max-height:220px;overflow:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;margin-top:4px;box-shadow:0 14px 30px -14px #000}
+.cbi{display:block;width:100%;text-align:left;padding:12px 14px;font-size:15px;border-bottom:1px solid var(--line)}.cbi small{display:block;color:var(--mut);font-size:12px}button.cbi:hover{background:var(--soft)}
+.tel{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}.tel span{padding:0 4px 0 14px;font-weight:700}.ck .tel input{border:0!important;background:none!important}
+.dr{display:grid;grid-template-columns:1fr 44px 100px auto;gap:8px;align-items:center}.dr input[type=color]{width:44px;height:38px;padding:2px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.dg{display:grid;gap:10px}.dg h3{font-size:18px;margin-top:8px}.lgp{max-height:60px;max-width:100%;object-fit:contain}
+@media (max-width:520px){.dr{grid-template-columns:1fr 44px 90px}.dr>span{grid-column:1/-1;font-weight:600}}
 </style>
 </head>
 <body>
@@ -331,7 +342,7 @@ nav,.bar>.search{display:none}.menu{display:grid}.mnav .search{display:flex}
 </div></footer>
 
 <a class="wafab" id="wa2" href="#" aria-label="Escribinos por WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></a>
-<div class="abar" id="abar"><b>Modo edición</b><button class="ab pri" id="newp">+ Producto</button><button class="ab" id="setb">Ajustes</button><button class="ab" id="exitb">Salir</button></div>
+<div class="abar" id="abar"><b>Modo edición</b><button class="ab pri" id="newp">+ Producto</button><button class="ab" id="desb">Diseño</button><button class="ab" id="setb">Ajustes</button><button class="ab" id="exitb">Salir</button></div>
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="drawer" aria-label="Carrito" aria-hidden="true">
  <div class="dh"><h2>Tu carrito</h2><button class="ib" data-close aria-label="Cerrar carrito"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -374,7 +385,7 @@ const base=[
 {id:10,name:"Jean mom fit",cat:"mujer",type:"pant",price:43900,colors:["#6d8ab8","#1f2430"],sizes:["36","38","40","42"]},
 {id:11,name:"Buzo canguro friza",cat:"hombre",type:"jacket",price:49900,old:56900,colors:["#8b8f98","#1f2430"],sizes:["S","M","L","XL"],tag:"-12%"},
 {id:12,name:"Vestido corto estampado",cat:"mujer",type:"dress",price:36900,colors:["#e08a3c","#c2476b"],sizes:["S","M","L"]}];
-const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",acc:"#4f6f5b",cA:"#d3dbd0",cB:"#34493c",t:{},img:{}};
+const CFG0={brand:"NVR",sub:"URBAN CLOTHING",wa:"5493764000000",free:80000,cpCode:"",cpPct:10,ig:"",hours:"",addr:"Posadas, Misiones · Argentina",acc:"#4f6f5b",cA:"#d3dbd0",cB:"#34493c",logo:"",logoH:36,logoMode:"both",favicon:"",sty:{},t:{},img:{}};
 /* ====== SUPABASE: pegá acá los 2 datos de tu proyecto (Project Settings > API) ====== */
 const SB_URL = "https://lgpoiiwtjstmvuggsnky.supabase.co";const SB_KEY = "sb_publishable_g042yHomOCoQJ2DYWdF4uw_u0pGpNby";
 const SB_SET=!!(SB_URL&&SB_KEY&&!/^PEGAR/.test(SB_URL)&&!/^PEGAR/.test(SB_KEY)),CLOUD=SB_SET&&!!window.supabase;
@@ -407,7 +418,7 @@ const procFile=(f,w,ql)=>new Promise(r=>{const rd=new FileReader;rd.onerror=()=>
 function pickMany(cb,w=800,ql=.75,multi=true){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=multi;i.onchange=()=>{const fs=[...i.files];if(!fs.length)return;if(CLOUD)toast("Subiendo fotos… un momento");Promise.all(fs.map(f=>procFile(f,w,ql))).then(a=>{a=a.filter(Boolean);if(a.length)cb(a)})};i.click()}
 function pick(cb,w=900){pickMany(a=>cb(a[0]),w,.8,false)}
 function applyCfg(){
- document.documentElement.style.setProperty("--accb",cfg.acc);
+ document.documentElement.style.setProperty("--accb",cfg.acc);applyLook();
  $$(".bn").forEach(e=>e.textContent=cfg.brand);$$(".bs").forEach(e=>e.textContent=cfg.sub);$("#addr").textContent=cfg.addr;$("#hrs").textContent=cfg.hours;$("#hrs").hidden=!cfg.hours;const ig=$("#ig");ig.hidden=!cfg.ig;ig.href="https://instagram.com/"+cfg.ig;ig.textContent="Instagram @"+cfg.ig;
  $$("[data-ed]").forEach(e=>{const k=e.dataset.ed;if(!(k in DEF))DEF[k]=e.textContent;e.textContent=cfg.t[k]||DEF[k]});
  $$("[data-img]").forEach(e=>{const im=cfg.img[e.dataset.img],c=cfg[e.dataset.c];e.classList.toggle("has",!!im);e.style.backgroundImage=im?`url(${im})`:"none";e.style.backgroundColor=c;e.style.color=im||lum(c)<.5?"#f4f7f4":"#1c2e23"});
@@ -432,7 +443,7 @@ function render(a=true){
  $("#favN").textContent=favs.length;if(!loading)cache();
  $("#stats").innerHTML=isAdmin?`<span><b>${prods.length}</b>Productos</span><span><b>${prods.filter(p=>!p.hidden).length}</b>Visibles</span><span><b>${prods.filter(p=>p.hidden).length}</b>Ocultos</span><span><b>${prods.filter(p=>p.sold).length}</b>Agotados</span><span class="cst ${cloudStatus().bad?"bad":"good"}">${cloudStatus().bad?"⚠ "+cloudStatus().t+" · los cambios no se ven en otros dispositivos":"☁ "+cloudStatus().t}</span>`:"";
 }
-let step=0,coupon=false;const CK={name:"",ent:"Envío a domicilio",addr:"",pay:"Transferencia",note:""};
+let step=0,coupon=false;const CK={nom:"",ape:"",tel:"",dni:"",prov:"",provId:"",loc:"",name:"",ent:"Envío a domicilio",addr:"",pay:"Transferencia",note:""};
 function totals(){const items=cart.map((i,ix)=>({...i,p:prods.find(p=>p.id===i.id),ix})).filter(x=>x.p&&!x.p.hidden&&!x.p.sold);const sub=items.reduce((a,x)=>a+x.p.price*x.qty,0),disc=coupon&&cfg.cpCode?Math.round(sub*cfg.cpPct/100):0;return{items,sub,disc,tot:sub-disc}}
 function renderCart(){
  const{items,sub,disc,tot}=totals(),left=Math.max(0,cfg.free-tot);
@@ -442,12 +453,9 @@ function renderCart(){
  const ts=`<div class="ts"><div><span>Subtotal</span><span>${money(sub)}</span></div>${disc?`<div><span>Descuento (${esc(cfg.cpCode)})</span><span>−${money(disc)}</span></div>`:""}<div class="tot"><span>Total</span><span>${money(tot)}</span></div></div>`;
  if(step===1&&items.length){
   $("#db").innerHTML=`<div class="ck"><button class="bk" data-step="0" style="justify-self:start">${I.back} Volver al carrito</button>
-  <div><label class="l">Nombre y apellido</label><input data-ck="name" value="${esc(CK.name)}" autocomplete="name"></div>
-  <div><label class="l">Cómo querés recibirlo</label>${seg("ent",["Envío a domicilio","Retiro en local"])}</div>
-  ${CK.ent==="Envío a domicilio"?`<div><label class="l">Dirección y localidad</label><input data-ck="addr" value="${esc(CK.addr)}" autocomplete="street-address"></div>`:`<p class="ship" style="margin:0">Retirás en: ${esc(cfg.addr)}</p>`}
-  <div><label class="l">Forma de pago</label>${seg("pay",["Transferencia","Efectivo","Tarjeta"])}</div>
+  ${ckFields(seg)}
   <div><label class="l">Aclaraciones (opcional)</label><textarea data-ck="note">${esc(CK.note)}</textarea></div></div>`;
-  $("#df").innerHTML=ts+`<button class="btn full" id="buy">Enviar pedido por WhatsApp</button><p class="ship" style="margin:0;text-align:center">Te confirmamos stock, envío y pago por WhatsApp.</p>`;
+  $("#df").innerHTML=ts+`<button class="btn full" id="buy">${CK.pay===MPP?"Pagar con Mercado Pago":"Enviar pedido por WhatsApp"}</button><p class="ship" style="margin:0;text-align:center">Te confirmamos stock, envío y pago por WhatsApp.</p>`;
   return}
  $("#db").innerHTML=items.length?items.map(x=>`<div class="row"><div class="t" style="background:${bgOf(x.color)}">${cImgs(x.p,x.color)[0]?`<img src="${cImgs(x.p,x.color)[0]}" alt="">`:svg(x.p.type,x.color)}</div>
  <div><b>${esc(x.p.name)}</b><small>Talle ${esc(x.size)} · ${esc(cName(x.p,x.color))}</small><br><div class="qty"><button data-q="${x.ix}" data-d="-1" aria-label="Menos">−</button><span>${x.qty}</span><button data-q="${x.ix}" data-d="1" aria-label="Más">+</button></div></div>
@@ -565,6 +573,55 @@ function delP(id){const done=()=>{prods=prods.filter(p=>p.id!==id);saveProds();r
  if(!CLOUD){done();return}
  sb.from("products").delete().eq("id",id).select().then(r=>{if(r.error){fail(r.error);return}if(!r.data||!r.data.length){fail("permission");return}done()},fail)}
 function syncIn(){$("#q").value=$("#q2").value=F.q}
+
+const MPP="Tarjeta (Mercado Pago)",GEO={prov:null,locs:{}},nz=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),GA="https://apis.datos.gob.ar/georef/api/";
+const gj=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+function loadProv(){if(GEO.prov||GEO.ld)return;GEO.ld=1;gj(GA+"provincias?campos=id,nombre&max=30&orden=nombre").then(j=>{GEO.prov=j.provincias;GEO.ld=0;cbList()}).catch(()=>{GEO.ld=0;GEO.err=1;cbList()})}
+function loadLoc(id){if(GEO.locs[id])return;GEO.locs[id]="l";gj(GA+"localidades?provincia="+id+"&campos=nombre,departamento.nombre&max=5000&orden=nombre").then(j=>{GEO.locs[id]=j.localidades;cbList()}).catch(()=>{delete GEO.locs[id];GEO.err=1;cbList()})}
+function cbList(){const l=$("#cbl");if(!l||!GEO.act)return;const k=GEO.act,q=nz(($(`[data-cb="${k}"]`)||{}).value||""),src=k==="prov"?GEO.prov:GEO.locs[CK.provId];
+ if(!src||src==="l"){l.innerHTML=`<div class="cbi">${GEO.err?"No se pudo cargar la lista. Revisá tu conexión.":"Cargando…"}</div>`;return}
+ const m=src.filter(x=>nz(x.nombre).includes(q)).slice(0,40);
+ l.innerHTML=m.length?m.map(x=>`<button type="button" class="cbi" data-pick="${k}" data-id="${x.id||""}" data-n="${esc(x.nombre)}">${esc(x.nombre)}${k==="loc"&&x.departamento&&x.departamento.nombre?`<small>${esc(x.departamento.nombre)}</small>`:""}</button>`).join(""):'<div class="cbi">Sin resultados</div>'}
+function ckFields(seg){const env=CK.ent==="Envío a domicilio";if(CK.provId)loadLoc(CK.provId);else loadProv();
+ const inp=(k,l,x="")=>`<div><label class="l">${l}</label><input data-ck="${k}" value="${esc(CK[k])}" ${x}></div>`;
+ return `<div><label class="l">Cómo querés recibirlo</label>${seg("ent",["Envío a domicilio","Retiro en local"])}</div>`
+ +(env?`<div class="cbw"><label class="l">Provincia</label><input data-cb="prov" value="${esc(CK.prov)}" placeholder="Buscá tu provincia" autocomplete="off"></div><div class="cbw"><label class="l">Localidad</label><input data-cb="loc" value="${esc(CK.loc)}" placeholder="${CK.provId?"Buscá tu localidad":"Elegí primero la provincia"}" autocomplete="off" ${CK.provId?"":"disabled"}></div>`:`<p class="ship" style="margin:0">Retirás en: ${esc(cfg.addr)}</p>`)
+ +inp("nom","Nombre",'autocomplete="given-name"')+inp("ape","Apellido",'autocomplete="family-name"')
+ +`<div><label class="l">Número de teléfono</label><div class="tel"><span>+54</span><input data-ck="tel" value="${esc(CK.tel)}" inputmode="tel" autocomplete="tel-national" placeholder="3764 123456"></div></div>`
+ +(env?inp("addr","Dirección",'autocomplete="street-address"'):"")+inp("dni","DNI",'inputmode="numeric" maxlength="10"')
+ +`<div><label class="l">Forma de pago</label>${seg("pay",["Transferencia",MPP])}</div>`}
+document.addEventListener("focusin",e=>{const t=e.target;if(!t.dataset||!t.dataset.cb)return;GEO.act=t.dataset.cb;const o=$("#cbl");if(o)o.remove();const l=document.createElement("div");l.id="cbl";l.className="cbl";t.parentNode.appendChild(l);cbList()});
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.cb)return;if(t.dataset.cb==="prov"){CK.prov="";CK.provId="";CK.loc="";const li=$('[data-cb="loc"]');if(li){li.value="";li.disabled=true}}else CK.loc="";cbList()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(b){if(b.dataset.pick==="prov"){CK.prov=b.dataset.n;CK.provId=b.dataset.id;CK.loc=""}else CK.loc=b.dataset.n;GEO.act=null;renderCart();return}if(!e.target.closest(".cbw")){const l=$("#cbl");if(l)l.remove();GEO.act=null}});
+function mpPay(items,tel){const b=$("#buy");b.disabled=true;b.textContent="Conectando con Mercado Pago…";
+ fetch("/api/mp-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:items.map(x=>({id:x.id,size:x.size,color:x.color,qty:x.qty})),coupon:!!(coupon&&cfg.cpCode),buyer:{nom:CK.nom.trim(),ape:CK.ape.trim(),tel:"+54"+tel,dni:CK.dni.replace(/\D/g,""),ent:CK.ent,prov:CK.prov,loc:CK.loc,addr:CK.addr.trim(),note:CK.note.trim()}})}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{if(ok&&j.url)location.href=j.url;else throw new Error(j.error)}).catch(e=>{b.disabled=false;b.textContent="Pagar con Mercado Pago";toast((e&&e.message)||"No se pudo iniciar el pago. Probá de nuevo.")})}
+/* ---------- diseño ---------- */
+const STY=[["bg","Fondo de la página","--bg","c"],["card","Tarjetas, menús y ventanas","--card","c"],["ink","Textos y títulos","--ink","c"],["mut","Textos secundarios","--mut","c"],["line","Bordes","--line","c"],["soft","Fondos suaves / hover","--soft","c"],["acc","Botones y acentos","--acc","c"],["accink","Texto de botones","--accink","c"],["btnh","Botón al pasar el cursor","--btnh","c"],["price","Precios","--price","c"],["tagbg","Etiquetas y ofertas","--tagbg","c"],["promo","Barra superior (fondo)","--promo","c"],["promoc","Barra superior (texto)","--promoc","c"],["cartbg","Fondo del carrito","--cartbg","c"],["foot","Fondo del pie de página","--foot","c"],["font","Tipografía de textos","--font","f"],["hfont","Tipografía de títulos","--hfont","f"],["fs","Tamaño de letra base (px)","--fs","n"],["rad","Esquinas de tarjetas (px)","--rad","n"]];
+const FONTS=[["","Predeterminada"],["Georgia,serif","Georgia"],["'Trebuchet MS',sans-serif","Trebuchet"],["Arial,sans-serif","Arial"],["'Courier New',monospace","Courier"],["Syne,sans-serif","Syne"],["'DM Sans',sans-serif","DM Sans"]];
+let DO=null;
+function applyLook(){const r=document.documentElement.style,S=cfg.sty||{};STY.forEach(([k,,v,t])=>{S[k]?r.setProperty(v,t==="n"?S[k]+"px":S[k]):r.removeProperty(v)});$("#fav").href=cfg.favicon||"data:,";
+ $$(".logo").forEach(a=>{let im=a.querySelector(".lg2");const lt=a.querySelector(".lt");if(cfg.logo){if(!im){im=document.createElement("img");im.className="lg2";im.alt="";a.prepend(im)}im.src=cfg.logo;im.style.height=(cfg.logoH||36)+"px";a.style.cssText="display:flex;align-items:center;gap:8px";if(lt)lt.hidden=cfg.logoMode==="replace"}else{if(im)im.remove();a.style.cssText="";if(lt)lt.hidden=false}})}
+function design(){if(!DO)DO={sty:cfg.sty,logo:cfg.logo,logoH:cfg.logoH,logoMode:cfg.logoMode,favicon:cfg.favicon};
+ const D={...(cfg.sty||{})},L={logo:cfg.logo||"",logoH:cfg.logoH||36,logoMode:cfg.logoMode||"both",favicon:cfg.favicon||""},prev=()=>{cfg.sty=D;Object.assign(cfg,L);applyLook()},hx=/^#[0-9a-f]{6}$/i;
+ const row=([k,l,v,t])=>t==="c"?`<div class="dr"><span>${l}</span><input type="color" data-s="${k}" value="${hx.test(D[k]||"")?D[k]:"#888888"}"><input data-h="${k}" value="${esc(D[k]||"")}" placeholder="Predeterminado" maxlength="7"><button class="rm" data-r="${k}">Restablecer</button></div>`:t==="f"?`<div class="dr" style="grid-template-columns:1fr 1fr"><span>${l}</span><select data-f="${k}">${FONTS.map(([a,b])=>`<option value="${esc(a)}" ${(D[k]||"")===a?"selected":""}>${b}</option>`).join("")}</select></div>`:`<div class="dr" style="grid-template-columns:1fr 100px"><span>${l}</span><input type="number" data-n="${k}" min="8" max="64" value="${esc(D[k]||"")}" placeholder="Predeterm."></div>`;
+ $("#af").classList.add("wide");$("#af").innerHTML=`<div class="fh"><h2>Diseño de la tienda</h2></div><p class="ship" style="margin:0">Los cambios se ven al instante en la tienda. Quedan guardados recién cuando tocás “Guardar diseño”.</p>
+ <div class="dg"><h3>Logo</h3>${L.logo?`<img class="lgp" src="${L.logo}" alt="Logo">`:""}<div class="seg"><button data-lgup>${L.logo?"Cambiar logo":"Subir logo"}</button>${L.logo?'<button data-lgrm>Quitar logo</button>':""}</div>
+ <div class="dr" style="grid-template-columns:1fr 100px"><span>Alto del logo (px)</span><input id="lgh" type="number" min="16" max="120" value="${L.logoH}"></div><div class="dr" style="grid-template-columns:1fr 1fr"><span>Junto al nombre o reemplazándolo</span><select id="lgm"><option value="both" ${L.logoMode==="both"?"selected":""}>Junto al nombre</option><option value="replace" ${L.logoMode==="replace"?"selected":""}>Reemplaza al nombre</option></select></div>
+ <h3>Favicon (pestaña del navegador)</h3>${L.favicon?`<img class="lgp" style="max-height:40px" src="${L.favicon}" alt="Favicon">`:""}<div class="seg"><button data-fvup>${L.favicon?"Cambiar favicon":"Subir favicon"}</button>${L.favicon?'<button data-fvrm>Quitar favicon</button>':""}</div>
+ <h3>Colores, tipografía y formas</h3>${STY.map(row).join("")}</div>
+ <button class="btn full" id="dsave">Guardar diseño</button><button class="rm" id="dcan" style="justify-self:start">Cancelar y descartar cambios</button>`;
+ const af=$("#af");
+ af.oninput=e=>{const t=e.target,d=t.dataset;if(d.s){D[d.s]=t.value;const x=$(`[data-h="${d.s}"]`);if(x)x.value=t.value;prev()}else if(d.h){let v=t.value.trim();if(v&&v[0]!=="#")v="#"+v;if(hx.test(v)){D[d.h]=v.toLowerCase();$(`[data-s="${d.h}"]`).value=v;prev()}else if(!t.value.trim()){delete D[d.h];prev()}}else if(d.n){t.value?D[d.n]=t.value:delete D[d.n];prev()}else if(t.id==="lgh"){L.logoH=Math.min(120,Math.max(16,+t.value||36));prev()}};
+ af.onchange=e=>{const t=e.target;if(t.dataset.f!==undefined){t.value?D[t.dataset.f]=t.value:delete D[t.dataset.f];prev()}if(t.id==="lgm"){L.logoMode=t.value;prev()}};
+ af.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.r){delete D[d.r];prev();design()}
+  if(d.lgup!==undefined)pick(u=>{L.logo=u;prev();design()},500);
+  if(d.lgrm!==undefined){L.logo="";prev();design()}
+  if(d.fvup!==undefined)pick(u=>{L.favicon=u;prev();design()},128);
+  if(d.fvrm!==undefined){L.favicon="";prev();design()}
+  if(b.id==="dsave"){cfg.sty=D;Object.assign(cfg,L);if(saveCfg()){DO=null;applyCfg();closeAll();toast("Diseño guardado")}}
+  if(b.id==="dcan"){Object.assign(cfg,DO);DO=null;applyCfg();closeAll()}};
+ show("#admin")}
 /* ---------- eventos ---------- */
 document.addEventListener("click",e=>{
  if(e.target.classList.contains("modal")){closeAll();return}
@@ -625,12 +682,12 @@ document.addEventListener("click",e=>{
  if(id==="clr"){cart=[];renderCart()}
  if(id==="buy"){
   const{items,disc,tot}=totals();
-  if(!CK.name.trim()){toast("Ingresá tu nombre");return}
-  const env=CK.ent==="Envío a domicilio";
-  if(env&&!CK.addr.trim()){toast("Ingresá tu dirección y localidad");return}
+  const env=CK.ent==="Envío a domicilio",tel=CK.tel.replace(/\D/g,"").replace(/^54/,"");const bad=!CK.nom.trim()?"Ingresá tu nombre":!CK.ape.trim()?"Ingresá tu apellido":tel.length<8||tel.length>11?"Ingresá un teléfono válido":!/^\d{7,8}$/.test(CK.dni.replace(/\D/g,""))?"Ingresá un DNI válido (7 u 8 números)":env&&!CK.provId?"Elegí tu provincia de la lista":env&&!CK.loc?"Elegí tu localidad de la lista":env&&!CK.addr.trim()?"Ingresá tu dirección":"";if(bad){toast(bad);return}
+  if(CK.pay===MPP){mpPay(items,tel);return}
+  
   const L=["Hola! Quiero hacer este pedido:",""].concat(items.map(x=>`• ${x.qty} x ${x.p.name} (talle ${x.size}, color ${cName(x.p,x.color)}) - ${money(x.p.price*x.qty)}`),[""]);
   if(disc)L.push(`Descuento (${cfg.cpCode}): -${money(disc)}`);
-  L.push(`Total: ${money(tot)}`,"",`Nombre: ${CK.name.trim()}`,`Entrega: ${CK.ent} - ${env?CK.addr.trim():cfg.addr}`,`Pago: ${CK.pay}`);
+  L.push(`Total: ${money(tot)}`,"",`Nombre: ${CK.nom.trim()} ${CK.ape.trim()}`,`Teléfono: +54${tel}`,`DNI: ${CK.dni.replace(/\D/g,"")}`,`Entrega: ${CK.ent} - ${env?CK.addr.trim()+", "+CK.loc+", "+CK.prov:cfg.addr}`,`Pago: ${CK.pay}`);
   if(CK.note.trim())L.push(`Aclaraciones: ${CK.note.trim()}`);
   window.open(`https://wa.me/${cfg.wa}?text=${encodeURIComponent(L.join("\n"))}`,"_blank");
  }
@@ -666,6 +723,9 @@ document.addEventListener("paste",e=>{if(e.target.dataset&&e.target.dataset.ed){
 $("#ov").onclick=closeAll;
 
 
+$("#desb").onclick=design;
+$$(".logo").forEach(a=>{const w=document.createElement("span");w.className="lt";while(a.firstChild)w.appendChild(a.firstChild);a.appendChild(w)});
+try{const pg=new URLSearchParams(location.search).get("pago");if(pg){history.replaceState(null,"",location.pathname);if(pg==="ok"){cart=[];store.set("tr_cart",cart);setTimeout(()=>{renderCart();toast("Recibimos tu pago. Lo estamos confirmando con Mercado Pago.")},600)}else toast(pg==="pendiente"?"Tu pago está pendiente de confirmación":"El pago no se completó. Podés intentarlo de nuevo.")}}catch(e){}
 $("#nl").onsubmit=e=>{e.preventDefault();e.target.reset();toast("¡Listo! Ya estás suscripto")};
 $$(".tile svg").forEach(s=>s.innerHTML=SH[s.dataset.t]);
 $$("[data-img]").forEach(e=>e.insertAdjacentHTML("beforeend",`<button class="eb" data-imgbtn="${e.dataset.img}">Cambiar foto</button><button class="eb e2" data-imgrm="${e.dataset.img}">Quitar</button>`));
