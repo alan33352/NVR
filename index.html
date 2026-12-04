@@ -612,7 +612,7 @@ body.moving [data-sec]{position:relative}
 </div></footer>
 
 <a class="wafab" id="wa2" href="#" aria-label="Escribinos por WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></a>
-<div class="abar" id="abar"><b>Modo edición</b><button class="ab pri" id="newp">+ Producto</button><button class="ab" id="setb">Ajustes</button><button class="ab" id="movb">Mover elementos</button><button class="ab" id="exitb">Salir</button></div>
+<div class="abar" id="abar"><b>Modo edición</b><button class="ab pri" id="newp">+ Producto</button><button class="ab" id="visb">Visitas</button><button class="ab" id="setb">Ajustes</button><button class="ab" id="movb">Mover elementos</button><button class="ab" id="exitb">Salir</button></div>
 <div class="movebar" id="movebar" hidden><b>Arrastrá lo que quieras y soltalo donde te guste</b><span>Doble clic sobre un elemento = vuelve a su lugar</span><button class="ab" id="mv_reset" type="button">Restablecer todo</button><button class="ab" id="mv_cancel" type="button">Cancelar</button><button class="ab pri" id="mv_save" type="button">Guardar posiciones</button></div>
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="drawer" aria-label="Carrito" aria-hidden="true">
@@ -1113,6 +1113,7 @@ document.addEventListener("click",e=>{
  const id=t.id;
  if(id==="back"){F={f:"todo",q:"",type:"",sort:F.sort};syncIn();render();scrollTo({top:0})}
  if(id==="newc"||id==="newp")editor(null);
+ if(id==="visb")visitsPanel();
  if(id==="setb")settings();
  if(id==="movb")startMove();
  if(id==="exitb"){setAdmin(false);toast("Saliste del modo edición");if(CLOUD)sb.auth.signOut().then(()=>loadCloud()).then(()=>{applyCfg();render(false);renderCart()}).catch(()=>{})}
@@ -1214,7 +1215,108 @@ renderTypeFilters();
 setTheme("light");if($("#footerYear"))$("#footerYear").textContent=new Date().getFullYear();applyCfg();render();renderCart();
 if(CLOUD)loadCloud().then(()=>{loading=false;applyCfg();render(false);renderCart()}).catch(e=>{loading=false;cloudErr=String(e&&e.message||e||"error");render(false);toast("No se pudo cargar la tienda. Revisá tu conexión.")});
 else if(SB_SET)toast("No se pudo cargar Supabase. Revisá tu conexión.");
+
+/* ====== ESTADÍSTICAS DE VISITAS: rastreador (anónimo, sin cookies de terceros) ====== */
+(function(){
+ if(typeof SB_SET==="undefined"||!SB_SET)return;
+ const NT="nvr_notrack",K="nvr_vid";
+ const ls=(f)=>{try{return f()}catch(e){return null}};
+ if(ls(()=>localStorage.getItem(NT))==="1")return;
+ const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+ let vid=ls(()=>localStorage.getItem(K)),returning=!!vid;
+ if(!vid){vid=uid();ls(()=>localStorage.setItem(K,vid))}
+ let sid=ls(()=>sessionStorage.getItem("nvr_sid"));if(!sid){sid=uid();ls(()=>sessionStorage.setItem("nvr_sid",sid))}
+ const ua=navigator.userAgent||"";
+ const device=/iPad|Tablet/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))?"Tablet":/Mobi|Android|iPhone|iPod/i.test(ua)?"Móvil":"Computadora";
+ const os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac OS/i.test(ua)?"macOS":/Linux/i.test(ua)?"Linux":"Otro";
+ const browser=/Instagram/i.test(ua)?"Instagram (app)":/FBAN|FBAV/i.test(ua)?"Facebook (app)":/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/SamsungBrowser/i.test(ua)?"Samsung":/Firefox|FxiOS/i.test(ua)?"Firefox":/Chrome|CriOS/i.test(ua)?"Chrome":/Safari/i.test(ua)?"Safari":"Otro";
+ let ref="directo";
+ try{const q=new URLSearchParams(location.search),u=q.get("utm_source")||q.get("ref");if(u)ref=u.toLowerCase();else if(document.referrer){const h=new URL(document.referrer).hostname.replace(/^www\./,"");if(h&&h!==location.hostname)ref=h}}catch(e){}
+ const base={p_session:sid,p_visitor:vid,p_returning:returning,p_device:device,p_os:os,p_browser:browser,p_screen:screen.width+"x"+screen.height,p_lang:navigator.language||"",p_ref:ref,p_landing:location.pathname||"/"};
+ let secs=0,prods=0,wa=0,sent="",stopped=false;
+ const isAdm=()=>document.body&&document.body.classList.contains("admin");
+ function flush(){
+  if(stopped)return;
+  if(isAdm()){stopped=true;ls(()=>localStorage.setItem(NT,"1"));return}
+  const body=JSON.stringify({...base,p_seconds:secs,p_products:prods,p_wa:wa});if(body===sent)return;sent=body;
+  try{fetch(SB_URL+"/rest/v1/rpc/track_visit",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body,keepalive:true}).catch(()=>{})}catch(e){}
+ }
+ setInterval(()=>{if(stopped)return;if(isAdm()){flush();return}if(!document.hidden){secs++;if(secs===3||secs%15===0)flush()}},1000);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+ addEventListener("pagehide",flush);
+ document.addEventListener("click",e=>{
+  if(isAdm())return;const t=e.target;if(!t||!t.closest)return;
+  if(t.closest("[data-open]")){prods++;}
+  if(t.closest("#wa,.wafab,a[href*='wa.me'],a[href*='whatsapp']")){wa++;flush()}
+ },true);
+ const wo=window.open;window.open=function(u){try{if(!isAdm()&&/wa\.me|whatsapp/i.test(String(u))){wa++;flush()}}catch(e){}return wo.apply(this,arguments)};
+})();
+
+/* ====== PANEL DE ADMINISTRACIÓN: VISITAS ====== */
+let __vRange=7,__vRows=[];
+function fmtDur(s){s=Math.round(s||0);const m=Math.floor(s/60);return m?m+" min "+String(s%60).padStart(2,"0")+" s":s+" s"}
+function visitsPanel(){
+ $("#af").classList.add("wide");
+ $("#af").innerHTML=`<div class="fh"><button class="bk" data-close>${I.back} Volver</button><h2>Visitas a la tienda</h2></div><div class="vp" id="vbody"><p class="admin-help">Cargando estadísticas…</p></div>`;
+ show("#admin");loadVisits();
+}
+async function loadVisits(){
+ const box=$("#vbody");if(!box)return;
+ if(!CLOUD){box.innerHTML=`<div class="cstat bad"><b>Sin conexión a Supabase</b>Las estadísticas necesitan Supabase para reunir las visitas de todos los dispositivos.</div>`;return}
+ const since=new Date();if(__vRange===1)since.setHours(0,0,0,0);else if(__vRange>0)since.setTime(Date.now()-__vRange*864e5);else since.setTime(0);
+ try{
+  const r=await sb.from("visits").select("*").gte("started_at",since.toISOString()).order("started_at",{ascending:false}).limit(5000);
+  if(r.error)throw r.error;__vRows=r.data||[];drawVisits();
+ }catch(e){
+  const m=String(e&&e.message||e);
+  box.innerHTML=`<div class="cstat bad"><b>No se pudieron cargar las visitas</b>${/relation|does not exist|schema cache|Could not find the table/i.test(m)?"Falta ejecutar el archivo supabase-visitas.sql en Supabase (SQL Editor).":/permission|policy|jwt|401|403/i.test(m)?"Volvé a ingresar como administrador.":esc(m.slice(0,120))}</div>`;
+ }
+}
+function drawVisits(){
+ const box=$("#vbody"),R=__vRows,DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],MN=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+ const n=R.length,uniq=new Set(R.map(x=>x.visitor_id)).size,avg=n?R.reduce((a,x)=>a+x.active_seconds,0)/n:0;
+ const prodS=R.reduce((a,x)=>a+x.product_views,0),waS=R.filter(x=>x.wa_clicks>0).length,ret=R.filter(x=>x.is_returning).length,quick=R.filter(x=>x.active_seconds<10).length;
+ const online=R.filter(x=>Date.now()-new Date(x.last_seen)<9e4).length;
+ const bars=(vals,labels,h=120)=>{const mx=Math.max(1,...vals),w=Math.max(8,Math.floor(640/vals.length)),W=w*vals.length;return `<svg viewBox="0 0 ${W} ${h+22}" role="img">${vals.map((v,i)=>{const bh=Math.round(v/mx*h);return `<rect x="${i*w+2}" y="${h-bh}" width="${w-4}" height="${bh}" rx="3" fill="var(--acc)" opacity="${v?1:.15}"><title>${labels[i]}: ${v}</title></rect>`+(labels.length<=12||i%Math.ceil(labels.length/10)===0?`<text x="${i*w+w/2}" y="${h+15}" font-size="10" text-anchor="middle" fill="var(--mut)">${labels[i]}</text>`:"")}).join("")}</svg>`};
+ const hours=Array(24).fill(0),wd=Array(7).fill(0);R.forEach(x=>{const d=new Date(x.started_at);hours[d.getHours()]++;wd[d.getDay()]++});
+ const days=__vRange===1?1:Math.min(__vRange||30,30),dk=[],dl=[],cnt={};
+ for(let i=days-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toDateString();dk.push(k);dl.push(d.getDate()+" "+MN[d.getMonth()])}
+ R.forEach(x=>{const k=new Date(x.started_at).toDateString();cnt[k]=(cnt[k]||0)+1});
+ const list=(map,tot)=>{const e=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,6);return e.length?`<div class="vl">${e.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v} · ${tot?Math.round(v/tot*100):0}%</b><div class="bar"><i style="width:${tot?v/tot*100:0}%"></i></div></div>`).join("")}</div>`:`<p class="vnote">Sin datos todavía.</p>`};
+ const grp=f=>{const m={};R.forEach(x=>{const k=f(x)||"Otro";m[k]=(m[k]||0)+1});return m};
+ const refName=x=>{const r=(x.referrer||"directo").toLowerCase();return /instagram/.test(r)?"Instagram":/facebook|fb\./.test(r)?"Facebook":/google/.test(r)?"Google":/whatsapp|wa\.me/.test(r)?"WhatsApp":/tiktok/.test(r)?"TikTok":r==="directo"?"Directo / sin origen":r};
+ const rows=R.slice(0,40).map(x=>{const d=new Date(x.started_at);return `<tr><td>${DN[d.getDay()]} ${d.getDate()} ${MN[d.getMonth()]}</td><td>${d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}</td><td>${fmtDur(x.active_seconds)}</td><td>${esc(x.device||"")} · ${esc(x.os||"")}</td><td>${esc(x.browser||"")}</td><td>${esc(refName(x))}</td><td>${x.product_views}</td><td>${x.wa_clicks?"Sí":"—"}</td><td>${x.is_returning?"Recurrente":"Nuevo"}</td></tr>`}).join("");
+ const rg=[[1,"Hoy"],[7,"7 días"],[30,"30 días"],[0,"Todo"]];
+ box.innerHTML=`<div class="vr">${rg.map(([v,t])=>`<button data-vr="${v}" aria-pressed="${__vRange===v}">${t}</button>`).join("")}<button data-vref>↻ Actualizar</button></div>
+ <div class="vk"><div class="on"><b>${online}</b><span>En línea ahora</span></div><div><b>${n}</b><span>Visitas (sesiones)</span></div><div><b>${uniq}</b><span>Visitantes únicos</span></div><div><b>${fmtDur(avg)}</b><span>Tiempo promedio en pantalla</span></div><div><b>${prodS}</b><span>Productos abiertos</span></div><div><b>${waS}</b><span>Visitas que tocaron WhatsApp</span></div><div><b>${ret}</b><span>Visitas recurrentes</span></div><div><b>${quick}</b><span>Visitas de menos de 10 s</span></div></div>
+ ${__vRange!==1?`<div class="vc"><h4>Visitas por día</h4>${bars(dk.map(k=>cnt[k]||0),dl)}</div>`:""}
+ <div class="vg"><div class="vc"><h4>Horario de las visitas</h4>${bars(hours,hours.map((_,i)=>i+"h"))}</div><div class="vc"><h4>Día de la semana</h4>${bars(wd,DN)}</div></div>
+ <div class="vg"><div class="vc"><h4>Dispositivo</h4>${list(grp(x=>x.device),n)}</div><div class="vc"><h4>De dónde llegan</h4>${list(grp(refName),n)}</div><div class="vc"><h4>Sistema</h4>${list(grp(x=>x.os),n)}</div><div class="vc"><h4>Navegador</h4>${list(grp(x=>x.browser),n)}</div></div>
+ <div class="vc"><h4>Últimas visitas</h4><div class="vt"><table><thead><tr><th>Día</th><th>Hora</th><th>Tiempo</th><th>Dispositivo</th><th>Navegador</th><th>Origen</th><th>Productos</th><th>WhatsApp</th><th>Tipo</th></tr></thead><tbody>${rows||`<tr><td colspan="9">Todavía no hay visitas registradas en este período.</td></tr>`}</tbody></table></div></div>
+ <p class="vnote">Los datos son anónimos: se guarda un identificador aleatorio por dispositivo, sin nombre, email ni ubicación. Tus propias visitas como administrador no se cuentan en este dispositivo. Horarios en tu zona horaria.</p>`;
+ box.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.vr!==undefined){__vRange=+b.dataset.vr;box.innerHTML='<p class="admin-help">Cargando…</p>';loadVisits()}if(b.dataset.vref!==undefined){loadVisits()}};
+}
+
 });
 </script>
+<style>
+.vp{display:grid;gap:14px}.vp .vr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vp .vr button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
+.vp .vr button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vk{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.vk div{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.vk b{display:block;font-size:24px;line-height:1.1}.vk span{font-size:12px;color:var(--mut)}
+.vk .on b{color:var(--ok)}
+.vc{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:grid;gap:8px}
+.vc h4{margin:0;font-size:14px}.vc svg{width:100%;height:auto;display:block}
+.vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vl{display:grid;gap:6px;font-size:13px}.vl .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.vl .bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;grid-column:1/-1}.vl .bar i{display:block;height:100%;background:var(--acc)}
+.vt{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.vt table{border-collapse:collapse;width:100%;font-size:13px;min-width:620px}
+.vt th,.vt td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.vt th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);position:sticky;top:0;background:var(--card)}
+.vt tr:last-child td{border-bottom:0}.vnote{font-size:12px;color:var(--mut);margin:0}
+</style>
 </body>
 </html>
